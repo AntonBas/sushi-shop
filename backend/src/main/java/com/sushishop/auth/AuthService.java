@@ -1,6 +1,7 @@
 package com.sushishop.auth;
 
 import com.sushishop.auth.dto.LoginRequest;
+import com.sushishop.mail.MailService;
 import com.sushishop.security.jwt.JwtBlacklistService;
 import com.sushishop.security.jwt.JwtUtil;
 import com.sushishop.security.jwt.WsTicketService;
@@ -29,7 +30,8 @@ import java.time.Instant;
 public class AuthService {
 
     static final String EMAIL_NOT_VERIFIED_CODE = "EMAIL_NOT_VERIFIED";
-    static final String PASSWORD_NOT_SET_CODE = "PASSWORD_NOT_SET";
+    private static final Duration PASSWORDLESS_HINT_COOLDOWN = Duration.ofHours(1);
+    private static final String PASSWORDLESS_HINT_KEY_PREFIX = "passwordless-hint:";
 
     private final AuthenticationManager authenticationManager;
     private final JwtUtil jwtUtil;
@@ -40,24 +42,23 @@ public class AuthService {
     private final OAuth2ExchangeCodeService oAuth2ExchangeCodeService;
     private final WsTicketService wsTicketService;
     private final JwtBlacklistService jwtBlacklistService;
+    private final ResendCooldownService resendCooldownService;
+    private final MailService mailService;
 
     public record AuthResult(String token, UserResponse user) {
     }
 
-    @Transactional(readOnly = true)
+    @Transactional(readOnly = true, noRollbackFor = BadCredentialsException.class)
     public AuthResult login(LoginRequest request) {
         log.info("Login attempt for email: {}", request.email());
 
-        var user = userRepository.findByEmail(request.email())
-                .orElseThrow(() -> new BadCredentialsException("Unknown email"));
-
-        if (user.getPassword() == null) {
-            throw new BadRequestException("This account uses Google sign-in and has no password set. Sign in with Google, or use \"Forgot password?\" to set one.",
-                    PASSWORD_NOT_SET_CODE);
-        }
+        var existingUser = userRepository.findByEmail(request.email());
+        existingUser.filter(found -> found.getPassword() == null)
+                .ifPresent(found -> sendPasswordlessHint(found.getEmail()));
 
         var authentication = authenticationManager.authenticate(
                 new UsernamePasswordAuthenticationToken(request.email(), request.password()));
+        var user = existingUser.orElseThrow(() -> new BadCredentialsException("Unknown email"));
 
         if (!user.isEmailVerified()) {
             throw new BadRequestException("Please verify your email before login", EMAIL_NOT_VERIFIED_CODE);
@@ -70,6 +71,12 @@ public class AuthService {
         var userResponse = userMapper.toResponse(user);
         log.info("Login successful for email: {}", request.email());
         return new AuthResult(jwt, userResponse);
+    }
+
+    private void sendPasswordlessHint(String email) {
+        if (resendCooldownService.acquire(PASSWORDLESS_HINT_KEY_PREFIX + email, PASSWORDLESS_HINT_COOLDOWN) == 0) {
+            mailService.sendPasswordlessSignInHint(email);
+        }
     }
 
     @Transactional

@@ -1,6 +1,7 @@
 package com.sushishop.auth;
 
 import com.sushishop.auth.dto.LoginRequest;
+import com.sushishop.mail.MailService;
 import com.sushishop.security.jwt.JwtBlacklistService;
 import com.sushishop.security.jwt.JwtUtil;
 import com.sushishop.security.oauth2.OAuth2ExchangeCodeService;
@@ -66,6 +67,12 @@ class AuthServiceTest {
 
     @Mock
     private JwtBlacklistService jwtBlacklistService;
+
+    @Mock
+    private ResendCooldownService resendCooldownService;
+
+    @Mock
+    private MailService mailService;
 
     @InjectMocks
     private AuthService authService;
@@ -133,13 +140,16 @@ class AuthServiceTest {
         var request = new LoginRequest("ghost@example.com", "password123");
 
         when(userRepository.findByEmail("ghost@example.com")).thenReturn(Optional.empty());
+        when(authenticationManager.authenticate(any(UsernamePasswordAuthenticationToken.class)))
+                .thenThrow(new BadCredentialsException("Bad credentials"));
 
         assertThatThrownBy(() -> authService.login(request))
                 .isInstanceOf(BadCredentialsException.class);
+        verifyNoInteractions(mailService);
     }
 
     @Test
-    void shouldThrowWhenOAuthAccountHasNoPassword() {
+    void shouldAnswerPasswordlessAccountLikeWrongPasswordAndEmailHint() {
         var request = new LoginRequest("anton@example.com", "password123");
         var user = User.builder()
                 .email("anton@example.com")
@@ -148,11 +158,31 @@ class AuthServiceTest {
                 .build();
 
         when(userRepository.findByEmail("anton@example.com")).thenReturn(Optional.of(user));
+        when(resendCooldownService.acquire("passwordless-hint:anton@example.com", Duration.ofHours(1))).thenReturn(0L);
+        when(authenticationManager.authenticate(any(UsernamePasswordAuthenticationToken.class)))
+                .thenThrow(new BadCredentialsException("Bad credentials"));
 
         assertThatThrownBy(() -> authService.login(request))
-                .isInstanceOf(BadRequestException.class)
-                .hasMessageContaining("This account uses Google sign-in")
-                .extracting("code").isEqualTo("PASSWORD_NOT_SET");
+                .isInstanceOf(BadCredentialsException.class);
+        verify(mailService).sendPasswordlessSignInHint("anton@example.com");
+    }
+
+    @Test
+    void shouldNotRepeatPasswordlessHintWithinCooldown() {
+        var request = new LoginRequest("anton@example.com", "password123");
+        var user = User.builder()
+                .email("anton@example.com")
+                .password(null)
+                .build();
+
+        when(userRepository.findByEmail("anton@example.com")).thenReturn(Optional.of(user));
+        when(resendCooldownService.acquire("passwordless-hint:anton@example.com", Duration.ofHours(1))).thenReturn(1800L);
+        when(authenticationManager.authenticate(any(UsernamePasswordAuthenticationToken.class)))
+                .thenThrow(new BadCredentialsException("Bad credentials"));
+
+        assertThatThrownBy(() -> authService.login(request))
+                .isInstanceOf(BadCredentialsException.class);
+        verifyNoInteractions(mailService);
     }
 
     @Test

@@ -42,7 +42,7 @@ class OrderQueryServiceTest {
         var page = new PageImpl<>(List.of(order), pageable, 1);
         var expectedResponse = new OrderResponse(1L, "Anton", "test@test.com", "+380961791111", null,
                 DeliveryMethod.DELIVERY, PaymentMethod.ON_DELIVERY, "ON_DELIVERY", OrderStatus.NEW,
-                new BigDecimal("500.00"), null, List.of());
+                new BigDecimal("500.00"), null, List.of(), null);
 
         when(orderRepository.findAll(any(Specification.class), eq(pageable))).thenReturn(page);
         when(orderRepository.findItemsByOrderIds(anyList())).thenReturn(List.of());
@@ -63,7 +63,7 @@ class OrderQueryServiceTest {
         var page = new PageImpl<>(List.of(order), pageable, 1);
         var expectedResponse = new OrderResponse(1L, "Anton", "test@test.com", "+380961791111", null,
                 DeliveryMethod.DELIVERY, PaymentMethod.ON_DELIVERY, "ON_DELIVERY", OrderStatus.NEW,
-                BigDecimal.ZERO, null, List.of());
+                BigDecimal.ZERO, null, List.of(), null);
 
         when(orderRepository.findAll(any(Specification.class), eq(pageable))).thenReturn(page);
         when(orderRepository.findItemsByOrderIds(anyList())).thenReturn(List.of());
@@ -94,7 +94,7 @@ class OrderQueryServiceTest {
         var order = Order.builder().id(1L).customerName("Anton").build();
         var page = new PageImpl<>(List.of(order), pageable, 1);
         var expectedResponse = new UserOrderResponse(1L, "test@test.com", OrderStatus.NEW, DeliveryMethod.DELIVERY,
-                PaymentMethod.ON_DELIVERY, "ON_DELIVERY", BigDecimal.ZERO, null, List.of());
+                PaymentMethod.ON_DELIVERY, "ON_DELIVERY", BigDecimal.ZERO, null, List.of(), null);
 
         when(orderRepository.findByUserEmail("test@test.com", pageable)).thenReturn(page);
         when(orderRepository.findItemsByOrderIds(anyList())).thenReturn(List.of());

@@ -1,7 +1,6 @@
 package com.sushishop.promotion;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
+import tools.jackson.databind.ObjectMapper;
 import com.sushishop.promotion.dto.CreatePromotionRequest;
 import com.sushishop.promotion.dto.UpdatePromotionRequest;
 import com.sushishop.promotion.dto.PromotionResponse;
@@ -47,7 +46,7 @@ class PromotionControllerTest {
 
     private MockMvc mockMvc;
 
-    private final ObjectMapper objectMapper = new ObjectMapper().registerModule(new JavaTimeModule());
+    private final ObjectMapper objectMapper = new ObjectMapper();
 
     @Autowired
     private WebApplicationContext context;

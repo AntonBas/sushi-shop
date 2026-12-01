@@ -1,9 +1,9 @@
 # Sushi Shop
 
-Full-stack sushi delivery platform: catalog, promotions, Stripe checkout, and real-time order tracking, built with idempotent payment webhooks, N+1-free queries, and AOP-based audit logging. **Java 21 / Spring Boot 4 / PostgreSQL / Redis / React 19 + TypeScript.** 550+ unit, controller and Testcontainers integration tests (~90% line coverage), zero-warning CI (ESLint + Java compiler with `-Werror`), WCAG AA accessibility audit, RBAC across 3 roles.
+Full-stack sushi delivery platform: catalog, promotions, Stripe checkout, and real-time order tracking, built with idempotent payment webhooks, N+1-free queries, and AOP-based audit logging. **Java 21 / Spring Boot 4 / PostgreSQL / Redis / React 19 + TypeScript.** 590+ unit, controller and Testcontainers integration tests (~90% line coverage), zero-warning CI (ESLint + Java compiler with `-Werror`), WCAG AA accessibility audit, RBAC across 3 roles.
 
 ![Java](https://img.shields.io/badge/Java-21-orange)
-![Spring Boot](https://img.shields.io/badge/Spring_Boot-4.1.1-green)
+![Spring Boot](https://img.shields.io/badge/Spring_Boot-4.2.0-green)
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-blue)
 ![React](https://img.shields.io/badge/React-19-61DAFB)
 ![TypeScript](https://img.shields.io/badge/TypeScript-6-blue)
@@ -66,9 +66,10 @@ The system supports three roles:
 
 ## Key Engineering Highlights
 
-- **Safe Stripe webhooks** — every webhook's signature is verified, and the event id is stored in Redis with SET-if-absent and a 24-hour TTL, so a duplicate delivery is skipped; if processing fails, the key is removed so Stripe's retry can process the event again
+- **Safe Stripe webhooks** — every webhook's signature is verified. An event is held in Redis as "processing" for 2 minutes and marked completed only after the database commit; a delivery that arrives in between gets a non-2xx answer, so Stripe retries it even if the first attempt dies. Payment rows are locked while they are confirmed
+- **Automatic refunds** — a payment that arrives for a cancelled or already paid order is refunded through Stripe with an idempotency key; failed refunds are retried every 5 minutes, and the refund status is shown to the admin and the customer
 - **Real-time updates only after commit** — WebSocket/STOMP messages and emails are sent in an `afterCommit` callback, so clients never see an order status that is later rolled back
-- **Redis caching** — active promotions and popular products are cached and evicted when a promotion starts or ends; Redis also holds the JWT blacklist and Bucket4j rate-limit buckets shared across instances
+- **Redis caching** — active promotions and popular products are cached and evicted after the database commit, so a concurrent request cannot cache stale data back; Redis also holds the JWT blacklist and Bucket4j rate-limit buckets shared across instances
 - **Feature-based architecture** — organized the monolith by business domains with clear separation of controllers, services, repositories, DTOs, and mappers
 - **Database optimization** — eliminated N+1 queries using `EntityGraph`, batch fetching, and targeted database indexes
 - **Aggregated admin user list** — one grouped query returns each user with order count and delivered spending, sortable by those aggregates, plus a separate count query for pagination
@@ -145,7 +146,9 @@ The frontend follows the same split: `frontend/src/features/<domain>/` (`product
 
 - **Role-Based Access Control (RBAC):** separate workflows and permissions for User, Admin, and Courier, enforced at both API and UI level.
 - **API rate limiting:** configurable per-endpoint throttling via Bucket4j backed by Redis, so limits are shared across instances; buckets expire via Redis TTL. Behind the Vercel proxy the client IP comes from `X-Forwarded-For` only when the request carries a shared proxy secret, so it cannot be spoofed by calling the backend directly.
-- **No account enumeration:** login, password reset and resend-verification answer the same way (including rate limits) whether or not the account exists.
+- **Reduced account enumeration:** login, password reset and resend-verification answer the same way whether or not the account exists; a Google-only account gets its sign-in hint by email. Registration and email change still report that an address is taken.
+- **Single-use tokens:** email verification, password reset and email change tokens are consumed atomically; changing or resetting the password revokes pending reset and email change requests.
+- **Token revocation trade-off:** if Redis is unavailable, the JWT blacklist check fails open so that signed-in users are not locked out. A logged-out token can then work until it expires; password, email and role changes are still enforced through the token version stored in the database.
 - **Upload validation:** product images are checked by file signature (JPEG/PNG/WebP magic bytes), not only by the declared content type.
 - **Security hardening:** CSP/HSTS/X-Frame-Options headers (Nginx in Docker Compose, `vercel.json` on Vercel), Dependabot version updates across npm/Gradle/GitHub Actions/Docker, authenticated WebSocket subscriptions.
 - **Auth:** JWT + Google OAuth2 login, email verification required before account access, BCrypt password hashing, current password required to change email.
@@ -303,7 +306,7 @@ and a no-comments rule, plus Knip for unused files, exports and dependencies.
 - **Integration tests:** Testcontainers with real PostgreSQL and Redis — Flyway migrations, repository queries, full HTTP → service → database scenarios
 - **Controller tests:** MockMvc — REST API endpoints
 - **Rate limiting tests:** Bucket4j token bucket behavior
-- **550+ tests, ~90% line / 76% branch coverage** (JaCoCo). Run `./gradlew jacocoTestReport`
+- **590+ tests, ~90% line / 76% branch coverage** (JaCoCo). Run `./gradlew jacocoTestReport`
   and open `backend/build/reports/jacoco/test/html/index.html`.
 
 ### Frontend

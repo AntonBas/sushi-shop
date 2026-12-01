@@ -1,3 +1,5 @@
+export type RefundStatus = "PENDING" | "REFUNDED"
+
 export type Category = 'ROLL' | 'SET' | 'DRINK' | 'DESSERT' | 'SOUP' | 'SALAD' | 'WOK' | 'EXTRA'
 
 export type DeliveryMethod = 'DELIVERY' | 'PICKUP'
@@ -46,6 +48,11 @@ export const PAYMENT_STATUS_LABELS: Record<string, string> = {
   PENDING: "Pending",
   PAID: "Paid",
   UNPAID: "Unpaid",
+}
+
+export const REFUND_STATUS_LABELS: Record<RefundStatus, string> = {
+  PENDING: "Refund pending",
+  REFUNDED: "Refunded",
 }
 export const CATEGORIES = Object.keys(CATEGORY_DISPLAY) as Category[]
 

@@ -62,7 +62,7 @@ public class PasswordResetService {
     @Auditable(action = AuditAction.UPDATE, entity = "User", description = "Password reset")
     @Transactional
     public Long resetPassword(String resetToken, String newPassword) {
-        var tokenEntity = tokenService.validateAndGetToken(resetToken, TokenType.PASSWORD_RESET);
+        var tokenEntity = tokenService.consumeToken(resetToken, TokenType.PASSWORD_RESET);
         var user = tokenEntity.getUser();
 
         if (passwordEncoder.matches(newPassword, user.getPassword())) {
@@ -72,9 +72,10 @@ public class PasswordResetService {
         var oldTokenVersion = user.getTokenVersion();
         user.setPassword(passwordEncoder.encode(newPassword));
         user.setTokenVersion(oldTokenVersion + 1);
+        user.setPendingEmail(null);
         userRepository.save(user);
 
-        tokenService.invalidateAllByUserAndType(user.getId(), TokenType.PASSWORD_RESET);
+        tokenService.invalidateAccountRecoveryTokens(user.getId());
         eventPublisher.publishEvent(new UserSessionsInvalidatedEvent(this, user.getEmail(), oldTokenVersion));
         mailService.sendPasswordChangedNotification(user.getEmail());
         log.info("Password reset for {}", user.getEmail());

@@ -20,6 +20,7 @@ import {
   ORDER_STATUSES,
   PAYMENT_METHODS,
   PAYMENT_STATUS_LABELS,
+  REFUND_STATUS_LABELS,
 } from "@/types/enums";
 import type { Client } from "@stomp/stompjs";
 import styles from "./AdminOrdersPage.module.css";
@@ -204,6 +205,7 @@ export default function AdminOrdersPage() {
                       <td data-label="Payment">
                         {PAYMENT_STATUS_LABELS[order.paymentStatus] ||
                           order.paymentStatus}
+                        {order.refundStatus && ` · ${REFUND_STATUS_LABELS[order.refundStatus]}`}
                       </td>
                       <td data-label="Total">{formatPrice(order.totalAmount)}₴</td>
                       <td data-label="Status">

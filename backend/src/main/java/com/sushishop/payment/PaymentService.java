@@ -5,6 +5,7 @@ import com.sushishop.order.Order;
 import com.sushishop.order.OrderService;
 import com.sushishop.order.OrderStatus;
 import com.sushishop.order.PaymentMethod;
+import com.sushishop.order.RefundStatus;
 import com.sushishop.shared.enums.AuditAction;
 import com.sushishop.shared.event.PaymentConfirmedEvent;
 import com.sushishop.shared.exception.core.BadRequestException;
@@ -89,8 +90,16 @@ public class PaymentService {
         var payment = paymentRepository.findByStripeSessionId(stripeSessionId)
                 .orElseThrow(() -> new NotFoundException("Payment not found"));
 
-        if (payment.getStatus() == PaymentStatus.PAID) {
-            log.info("Payment already confirmed, skipping: {}", stripeSessionId);
+        if (payment.getStatus() == PaymentStatus.PAID
+                || payment.getStatus() == PaymentStatus.REFUND_PENDING
+                || payment.getStatus() == PaymentStatus.REFUNDED) {
+            log.info("Payment already processed, skipping: {}", stripeSessionId);
+            return payment;
+        }
+
+        var order = payment.getOrder();
+        if (order.isPaid() || order.getStatus() == OrderStatus.CANCELLED) {
+            requestRefund(payment, order);
             return payment;
         }
 
@@ -99,5 +108,31 @@ public class PaymentService {
         eventPublisher.publishEvent(new PaymentConfirmedEvent(this, payment.getOrder().getId()));
         log.info("Payment confirmed: {}", stripeSessionId);
         return payment;
+    }
+
+    @Transactional(readOnly = true)
+    public List<Payment> findPendingRefunds() {
+        return paymentRepository.findByStatus(PaymentStatus.REFUND_PENDING);
+    }
+
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
+    public void markRefunded(Long paymentId) {
+        var payment = paymentRepository.findById(paymentId)
+                .orElseThrow(() -> new NotFoundException("Payment not found"));
+        payment.setStatus(PaymentStatus.REFUNDED);
+        paymentRepository.save(payment);
+
+        var order = payment.getOrder();
+        boolean hasPendingRefunds = paymentRepository.existsByOrderIdAndStatus(order.getId(), PaymentStatus.REFUND_PENDING);
+        order.setRefundStatus(hasPendingRefunds ? RefundStatus.PENDING : RefundStatus.REFUNDED);
+    }
+
+    private void requestRefund(Payment payment, Order order) {
+        payment.setStatus(PaymentStatus.REFUND_PENDING);
+        paymentRepository.save(payment);
+        order.setRefundStatus(RefundStatus.PENDING);
+        eventPublisher.publishEvent(new RefundRequiredEvent(payment.getId(), payment.getStripeSessionId()));
+        log.warn("Payment {} for order {} in status {} cannot be applied, refund requested",
+                payment.getId(), order.getId(), order.getStatus());
     }
 }

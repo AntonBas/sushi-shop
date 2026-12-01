@@ -15,7 +15,6 @@ const OAUTH2_ERROR_MESSAGES: Record<string, string> = {
 }
 
 const EMAIL_NOT_VERIFIED_CODE = 'EMAIL_NOT_VERIFIED'
-const PASSWORD_NOT_SET_CODE = 'PASSWORD_NOT_SET'
 
 export default function Login() {
   const [email, setEmail] = useState('')
@@ -78,17 +77,6 @@ export default function Login() {
           >
             {cooldown > 0 ? `Resend in ${cooldown}s` : 'Resend verification email'}
           </Button>
-        </div>
-      )}
-
-      {errorCode === PASSWORD_NOT_SET_CODE && (
-        <div className={styles.resendBlock}>
-          <Button type="button" variant="secondary" onClick={handleGoogleLogin} style={{ width: '100%' }}>
-            Continue with Google
-          </Button>
-          <p className={styles.link}>
-            Or <Link to="/forgot-password">set a password</Link> for this account.
-          </p>
         </div>
       )}
 

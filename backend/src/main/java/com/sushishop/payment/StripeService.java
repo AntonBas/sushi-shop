@@ -5,8 +5,11 @@ import com.stripe.exception.EventDataObjectDeserializationException;
 import com.stripe.exception.SignatureVerificationException;
 import com.stripe.exception.StripeException;
 import com.stripe.model.Event;
+import com.stripe.model.Refund;
 import com.stripe.model.checkout.Session;
+import com.stripe.net.RequestOptions;
 import com.stripe.net.Webhook;
+import com.stripe.param.RefundCreateParams;
 import com.stripe.param.checkout.SessionCreateParams;
 import com.sushishop.shared.exception.core.BadRequestException;
 import com.sushishop.shared.exception.core.InternalServerException;
@@ -18,6 +21,8 @@ import org.springframework.stereotype.Service;
 @Slf4j
 @Service
 public class StripeService {
+
+    private static final String ALREADY_REFUNDED_CODE = "charge_already_refunded";
 
     @Value("${app.stripe.secret-key}")
     private String secretKey;
@@ -70,6 +75,26 @@ public class StripeService {
             log.info("Expired orphaned Stripe session: {}", sessionId);
         } catch (StripeException e) {
             log.error("Failed to expire orphaned Stripe session: {}", sessionId, e);
+        }
+    }
+
+    public void refundCheckoutSession(String sessionId, String idempotencyKey) {
+        try {
+            var params = RefundCreateParams.builder()
+                    .setPaymentIntent(Session.retrieve(sessionId).getPaymentIntent())
+                    .build();
+            var options = RequestOptions.builder().setIdempotencyKey(idempotencyKey).build();
+            var refund = Refund.create(params, options);
+            if ("failed".equals(refund.getStatus()) || "canceled".equals(refund.getStatus())) {
+                throw new InternalServerException("Refund " + refund.getId() + " ended with status " + refund.getStatus());
+            }
+            log.info("Stripe refund {} created for session: {}", refund.getId(), sessionId);
+        } catch (StripeException e) {
+            if (ALREADY_REFUNDED_CODE.equals(e.getCode())) {
+                log.info("Session {} is already refunded", sessionId);
+                return;
+            }
+            throw new InternalServerException("Refund failed for session " + sessionId, e);
         }
     }
 

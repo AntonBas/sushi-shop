@@ -1,6 +1,6 @@
 package com.sushishop.auth;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import com.sushishop.auth.dto.ForgotPasswordRequest;
 import com.sushishop.auth.dto.LoginRequest;
 import com.sushishop.auth.dto.OAuth2ExchangeRequest;

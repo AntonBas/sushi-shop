@@ -11,16 +11,32 @@ import java.time.Duration;
 public class WebhookIdempotencyService {
 
     private static final String KEY_PREFIX = "stripe:webhook:";
-    private static final Duration TTL = Duration.ofHours(24);
+    private static final String PROCESSING = "processing";
+    private static final String COMPLETED = "completed";
+    private static final Duration PROCESSING_TTL = Duration.ofMinutes(2);
+    private static final Duration COMPLETED_TTL = Duration.ofHours(24);
 
     private final StringRedisTemplate redisTemplate;
 
-    public boolean markProcessed(String eventId) {
-        var wasAbsent = redisTemplate.opsForValue().setIfAbsent(KEY_PREFIX + eventId, "1", TTL);
-        return Boolean.TRUE.equals(wasAbsent);
+    public enum Claim {
+        ACQUIRED,
+        IN_PROGRESS,
+        COMPLETED
     }
 
-    public void unmark(String eventId) {
+    public Claim claim(String eventId) {
+        var key = KEY_PREFIX + eventId;
+        if (Boolean.TRUE.equals(redisTemplate.opsForValue().setIfAbsent(key, PROCESSING, PROCESSING_TTL))) {
+            return Claim.ACQUIRED;
+        }
+        return COMPLETED.equals(redisTemplate.opsForValue().get(key)) ? Claim.COMPLETED : Claim.IN_PROGRESS;
+    }
+
+    public void complete(String eventId) {
+        redisTemplate.opsForValue().set(KEY_PREFIX + eventId, COMPLETED, COMPLETED_TTL);
+    }
+
+    public void release(String eventId) {
         redisTemplate.delete(KEY_PREFIX + eventId);
     }
 }

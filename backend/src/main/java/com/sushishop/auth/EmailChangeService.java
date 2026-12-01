@@ -70,7 +70,7 @@ public class EmailChangeService {
     @Auditable(action = AuditAction.UPDATE, entity = "User", description = "Email changed")
     @Transactional
     public UserResponse confirmEmailChange(String token) {
-        var tokenEntity = tokenService.validateAndGetToken(token, TokenType.EMAIL_CHANGE);
+        var tokenEntity = tokenService.consumeToken(token, TokenType.EMAIL_CHANGE);
         var user = tokenEntity.getUser();
 
         if (user.getPendingEmail() == null) {

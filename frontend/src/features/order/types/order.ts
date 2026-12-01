@@ -1,5 +1,5 @@
 import type { AddressRequest, AddressResponse } from "@/types/address"
-import type { DeliveryMethod, OrderStatus, PaymentMethod } from "@/types/enums"
+import type { DeliveryMethod, OrderStatus, PaymentMethod, RefundStatus } from "@/types/enums"
 
 export interface CreateOrderRequest {
   customerName: string
@@ -27,6 +27,7 @@ export interface OrderResponse {
   status: OrderStatus
   totalAmount: number
   createdAt: string
+  refundStatus?: RefundStatus | null
   items: OrderItemResponse[]
 }
 
@@ -39,6 +40,7 @@ export interface UserOrderResponse {
   paymentStatus: string
   totalAmount: number
   createdAt: string
+  refundStatus?: RefundStatus | null
   items: OrderItemResponse[]
 }
 

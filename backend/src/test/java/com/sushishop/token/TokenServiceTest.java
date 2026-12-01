@@ -97,10 +97,29 @@ class TokenServiceTest {
                 .build();
 
         when(tokenRepository.findByToken(TokenService.hash("token123"))).thenReturn(Optional.of(token));
+        when(tokenRepository.markUsed(token.getId())).thenReturn(1);
 
-        var result = tokenService.validateAndGetToken("token123", TokenType.EMAIL_VERIFICATION);
+        var result = tokenService.consumeToken("token123", TokenType.EMAIL_VERIFICATION);
 
         assertThat(result).isEqualTo(token);
+    }
+
+    @Test
+    void shouldThrowWhenTokenConsumedConcurrently() {
+        var token = Token.builder()
+                .token("token123")
+                .tokenType(TokenType.EMAIL_VERIFICATION)
+                .used(false)
+                .expiryDate(LocalDateTime.now().plusHours(1))
+                .user(User.builder().build())
+                .build();
+
+        when(tokenRepository.findByToken(TokenService.hash("token123"))).thenReturn(Optional.of(token));
+        when(tokenRepository.markUsed(token.getId())).thenReturn(0);
+
+        assertThatThrownBy(() -> tokenService.consumeToken("token123", TokenType.EMAIL_VERIFICATION))
+                .isInstanceOf(BadRequestException.class)
+                .hasMessageContaining("Token already used");
     }
 
     @Test
@@ -115,7 +134,7 @@ class TokenServiceTest {
 
         when(tokenRepository.findByToken(TokenService.hash("token123"))).thenReturn(Optional.of(token));
 
-        assertThatThrownBy(() -> tokenService.validateAndGetToken("token123", TokenType.EMAIL_VERIFICATION))
+        assertThatThrownBy(() -> tokenService.consumeToken("token123", TokenType.EMAIL_VERIFICATION))
                 .isInstanceOf(BadRequestException.class)
                 .hasMessageContaining("Token already used");
     }
@@ -132,7 +151,7 @@ class TokenServiceTest {
 
         when(tokenRepository.findByToken(TokenService.hash("token123"))).thenReturn(Optional.of(token));
 
-        assertThatThrownBy(() -> tokenService.validateAndGetToken("token123", TokenType.EMAIL_VERIFICATION))
+        assertThatThrownBy(() -> tokenService.consumeToken("token123", TokenType.EMAIL_VERIFICATION))
                 .isInstanceOf(BadRequestException.class)
                 .hasMessageContaining("Token expired");
     }
@@ -149,7 +168,7 @@ class TokenServiceTest {
 
         when(tokenRepository.findByToken(TokenService.hash("token123"))).thenReturn(Optional.of(token));
 
-        assertThatThrownBy(() -> tokenService.validateAndGetToken("token123", TokenType.PASSWORD_RESET))
+        assertThatThrownBy(() -> tokenService.consumeToken("token123", TokenType.PASSWORD_RESET))
                 .isInstanceOf(BadRequestException.class)
                 .hasMessageContaining("Invalid token type");
     }
