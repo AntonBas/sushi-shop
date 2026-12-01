@@ -9,7 +9,7 @@ permissions:
 jobs:
   automerge:
     runs-on: ubuntu-latest
-    if: github.event.pull_request.user.login == 'dependabot[bot]' && github.repository == 'AntonBas/sushi-shop'
+    if: github.event.pull_request.user.login == 'dependabot[bot]' && github.event.pull_request.base.ref == 'develop' && github.repository == 'AntonBas/sushi-shop'
 
     steps:
       - name: Fetch Dependabot metadata
