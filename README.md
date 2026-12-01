@@ -1,6 +1,6 @@
 # Sushi Shop
 
-Full-stack sushi delivery platform: catalog, promotions, Stripe checkout, and real-time order tracking, built with idempotent payment webhooks, N+1-free queries, and AOP-based audit logging. **Java 21 / Spring Boot 4 / PostgreSQL / Redis / React 19 + TypeScript.** 590+ unit, controller and Testcontainers integration tests (~90% line coverage), zero-warning CI (ESLint + Java compiler with `-Werror`), WCAG AA accessibility audit, RBAC across 3 roles.
+An online sushi delivery shop. Customers browse the menu, order, pay by card and follow the order status live. Staff manage products, promotions and orders from an admin panel.
 
 ![Java](https://img.shields.io/badge/Java-21-orange)
 ![Spring Boot](https://img.shields.io/badge/Spring_Boot-4.2.0-green)
@@ -11,199 +11,99 @@ Full-stack sushi delivery platform: catalog, promotions, Stripe checkout, and re
 ![CI](https://github.com/AntonBas/sushi-shop/workflows/CI/badge.svg)
 ![License](https://img.shields.io/badge/License-MIT-yellow.svg)
 
-**Live demo:** [sushi-bas-shop.vercel.app](https://sushi-bas-shop.vercel.app) — hosted on free tiers, so the first request may take up to a minute while the backend wakes up. Sign in with Google to try an order.
+**[Live demo](https://sushi-bas-shop.vercel.app)**: sign in with Google to try an order. It runs on free hosting, so the first request may take up to a minute while the backend wakes up.
 
----
+## Watch the demo
 
-## Overview
+[![Sushi Shop demo](https://img.youtube.com/vi/RCVogRldj4Q/maxresdefault.jpg)](https://www.youtube.com/watch?v=RCVogRldj4Q)
 
-Sushi Shop is a full-stack monolith application for online food ordering.
-It covers the full order lifecycle: browsing the menu, placing an order,
-payment, and real-time delivery tracking.
+[Watch the video on YouTube](https://www.youtube.com/watch?v=RCVogRldj4Q)
 
-The system supports three roles:
-- **User** — browsing, ordering, tracking
-- **Admin** — managing products, promotions, orders, users and roles, audit logs
-- **Courier** — order management and delivery status updates (shares the admin
-  order view, without product/promotion access)
+## Screenshots
 
----
+An order from the menu to the admin panel: add to cart, checkout, then the admin moves the order to Cooking.
 
-## Demo
+![Order flow](docs/images/order-flow.gif)
 
-[![Sushi Shop Demo](https://img.youtube.com/vi/RCVogRldj4Q/maxresdefault.jpg)](https://www.youtube.com/watch?v=RCVogRldj4Q)
+| Home | Menu |
+| :---: | :---: |
+| ![Home page](docs/images/home.jpg) | ![Menu with categories and search](docs/images/menu.jpg) |
 
----
+| Admin: orders | Admin: products |
+| :---: | :---: |
+| ![Admin orders with status actions](docs/images/admin-orders.jpg) | ![Admin products list](docs/images/admin-products.jpg) |
 
 ## Features
 
-### Storefront
-- Product catalog with categories, search, images, reviews, and ratings
-- Reviews limited to customers who received the product (delivered order)
-- Active promotions with automatic discount calculation
-- Shopping cart and checkout
-- Order tracking with real-time status updates via WebSocket
-- Stripe payment integration
-- Order confirmation emails (on checkout for pay-on-delivery, after payment for online orders)
-- User profile management
-- JWT authentication with email verification
-- Google OAuth2 login
-- Responsive design
+**For customers**
 
-### Admin Panel
-- Full product CRUD with image management
-- Promotion management with conflict prevention
-- Order management with status workflow
-- Real-time order updates via WebSocket
-- User management: search, role/verification filters, sorting by orders and total spent, role changes with confirmation
-- Audit logs with filtering
+- **Menu:** categories, search, images, ratings and reviews. Only customers who received a product can review it.
+- **Promotions:** discounts are applied automatically.
+- **Ordering:** cart, checkout, and payment by card (Stripe) or on delivery.
+- **Live tracking:** the order status updates on the page without a refresh.
+- **Account:** email or Google sign-in, email verification, password reset and profile.
+- **Emails:** verification, password reset and order confirmation.
 
-### Courier Access
-- Reuses the admin order management view — update order status, filter/search orders
-- No product or promotion management access
+**For staff**
 
----
+- **Admin:** products with image upload and drag-and-drop ordering, promotions, orders, users and roles, and a history of admin actions.
+- **Courier:** sees and updates orders, without access to products or promotions.
 
-## Key Engineering Highlights
+Three roles: **User**, **Admin** and **Courier**. Access is checked both in the API and in the interface.
 
-- **Safe Stripe webhooks** — every webhook's signature is verified. An event is held in Redis as "processing" for 2 minutes and marked completed only after the database commit; a delivery that arrives in between gets a non-2xx answer, so Stripe retries it even if the first attempt dies. Payment rows are locked while they are confirmed
-- **Automatic refunds** — a payment that arrives for a cancelled or already paid order is refunded through Stripe with an idempotency key; failed refunds are retried every 5 minutes, and the refund status is shown to the admin and the customer
-- **Real-time updates only after commit** — WebSocket/STOMP messages and emails are sent in an `afterCommit` callback, so clients never see an order status that is later rolled back
-- **Redis caching** — active promotions and popular products are cached and evicted after the database commit, so a concurrent request cannot cache stale data back; Redis also holds the JWT blacklist and Bucket4j rate-limit buckets shared across instances
-- **Feature-based architecture** — organized the monolith by business domains with clear separation of controllers, services, repositories, DTOs, and mappers
-- **Database optimization** — eliminated N+1 queries using `EntityGraph`, batch fetching, and targeted database indexes
-- **Aggregated admin user list** — one grouped query returns each user with order count and delivered spending, sortable by those aggregates, plus a separate count query for pagination
-- **Free-tier friendly scheduling** — the promotion cache scheduler queries the database only when the next promotion start/end is due, so the serverless PostgreSQL compute can auto-suspend between boundaries
-- **Dynamic filtering** — implemented composable filtering with Spring Data JPA Specifications for products, orders, and audit logs
-- **Promotion conflict prevention** — prevents a product from being in two active promotions whose periods overlap
-- **Cross-cutting audit logging** — implemented with a custom `@Auditable` annotation and AOP
-- **Session invalidation on sensitive changes** — password, email or role changes bump a per-user token version, so existing JWTs stop working and the auth cache is evicted
-- **Drag-and-drop image reordering** — admin can reorder product images
-- **Service layer separation** — split large services into focused services (OrderCreationService, OrderQueryService, ProductImageService, ReviewReplyService)
-- **Validation hierarchy** — custom exceptions for all HTTP error scenarios with centralized handling
-- **Token management** — separate TokenService for verification and password reset tokens
-- **Scheduled cleanup** — automated cleanup of expired tokens, stale unverified accounts, and product/promotion cache entries when a promotion starts or ends
-- **Transactional emails** — verification, password reset, email change and order confirmation emails are sent asynchronously after the transaction commits, with styled HTML templates
-- **Accessibility (WCAG AA)** — dedicated audit and fixes: color-contrast across
-  light/dark themes, focus-visible styles, focus trap/restoration in modals,
-  ARIA labels on icon-only controls, full keyboard navigation
-- **Resilience** — root `ErrorBoundary` to prevent white-screen crashes,
-  custom 404 handling
+## What makes it interesting
 
----
+The project focuses on places where a shop can easily go wrong with money and data.
 
-## Architecture
+- **Payments are safe to repeat.** Stripe may send the same payment message more than once, or the server may crash halfway. A message is marked as done only after the database saves the result, so a payment is never lost and never counted twice.
+- **Money does not get stuck.** If a payment arrives for an order that was cancelled or is already paid, it is refunded through Stripe automatically. Failed refunds are retried every 5 minutes, and the refund status is visible to the admin and the customer.
+- **Customers never see false updates.** Live updates and emails are sent only after the database has saved the change, so nobody sees a status that is later rolled back.
+- **Fast pages.** Repeated database queries are avoided with prepared fetching and indexes, and popular data is cached in Redis. The cache is cleared after the save, so old data does not come back.
+- **Accounts are protected.** Login, password reset and verification answer the same way whether or not an account exists. One-time links work only once. Changing the password or role signs out old sessions.
+- **Free-hosting friendly.** The promotion scheduler touches the database only when a promotion starts or ends, so the free database can sleep in between.
 
-**Feature-based package structure:** each business domain (`product/`, `promotion/`, `order/`, `payment/`, `review/`, `audit/`, `admin/`) is a self-contained package that keeps its entity, repository, service, mapper, controller, scheduled jobs and `dto/` together, instead of one global layer shared by the whole app. `user/`, `auth/`, and `token/` cover identity and access together. `mail/` and `file/` are shared infrastructure called *by* a domain rather than making business decisions themselves. `security/` and `shared/` stay global — JWT/WebSocket auth, rate limiting, validation, exceptions, config.
+## Tech stack
+
+| Part | Technology |
+| :--- | :--- |
+| Backend | Java 21, Spring Boot 4, Spring Security, Spring Data JPA, MapStruct |
+| Database and cache | PostgreSQL 16 (Flyway migrations), Redis 7 |
+| Real time | WebSocket / STOMP |
+| Frontend | React 19, TypeScript, Vite, CSS Modules |
+| Integrations | Stripe (payments), Google sign-in, Brevo (email), Cloudinary (images) |
+| Tests | JUnit 5, Mockito, Testcontainers, ArchUnit, Vitest, React Testing Library |
+| DevOps | Docker, GitHub Actions, Prometheus, Grafana, Render, Vercel, Neon, Upstash |
+
+## How it works
 
 ```mermaid
-flowchart TD
-    A[React Frontend] --> B[Spring Boot API]
-
-    B --> OR["order/"]
-    B --> PY["payment/"]
-    B --> RS["product/ · promotion/ · review/ · user/ · ..."]
-
-    PY -->|reads order · payment-confirmed event| OR
-
-    OR --> DB[(PostgreSQL)]
-    PY --> DB
-    RS --> DB
-
-    RS --> CACHE[(Redis)]
-
-    PY --> ST[Stripe API]
-    ST -->|webhook| PY
-
-    OR --> WS[WebSocket / STOMP]
-    WS --> A
-
-    S["Schedulers: token cleanup, promotion cache"] --> DB
+flowchart LR
+    Browser[React app] -->|REST| API[Spring Boot]
+    Browser <-->|WebSocket| API
+    API --> DB[(PostgreSQL)]
+    API --> Redis[(Redis)]
+    API <--> Stripe[Stripe]
+    API --> Mail[Brevo email]
+    API --> Images[Cloudinary]
+    Jobs[Scheduled jobs] --> DB
+    Jobs --> Stripe
 ```
 
-**Domain packages:**
+It is one backend application, organised by feature: `order/`, `payment/`, `product/`, `promotion/`, `review/`, `audit/`, `admin/`, `user/`, `auth/`, `token/`, `mail/`, `file/`, `security/` and `shared/`. Each feature keeps its own entities, services, controllers and DTOs together. An architecture test (ArchUnit) fails the build if packages start depending on each other in a cycle.
 
-| Package                     | Responsibility                                                    |
-| ---------------------------- | ------------------------------------------------------------------ |
-| `product/`                   | Catalog, categories; `cache/` and `image/` sub-packages            |
-| `promotion/`                 | Promotions, discount rules, conflict prevention, promotion-cache eviction job |
-| `order/`                     | Order lifecycle, checkout, real-time status via WebSocket/STOMP    |
-| `payment/`                   | Stripe payment processing                                          |
-| `review/`                    | Product reviews, ratings, admin replies                            |
-| `audit/`                     | `@Auditable` AOP change log across admin actions                   |
-| `admin/`                     | Admin user management: list with order statistics, role changes    |
-| `user/` · `auth/` · `token/` | Registration, JWT/OAuth2 login, email verification & reset tokens; token and unverified-account cleanup jobs |
-| `mail/`                      | Email sending via Brevo HTTP API (account and order emails)        |
-| `file/`                      | Product image storage                                              |
-| `security/`                  | JWT filter, OAuth2, WebSocket auth, CSRF header filter             |
-| `shared/`                    | Cross-cutting config, exceptions, validation, rate limiting, events |
+The frontend follows the same split: `frontend/src/features/<feature>`.
 
-The frontend follows the same split: `frontend/src/features/<domain>/` (`product`, `review`, `promotion`, `order`, `auth`, `user`, `audit`) holds that domain's `api/`, `types/`, `hooks/`, `components/`, `pages/` and `admin/` pages; shared UI, layout, contexts and utilities stay in `components/`, `context/`, `hooks/common/` and `utils/`. Imports use the `@/` alias for `src/`; domain types live in each feature's `types/` and only truly shared types (`address`, `common`, `enums`) stay in `src/types/`.
+## Testing
 
----
+- **590+ backend tests**, about 90% line and 76% branch coverage (JaCoCo). Unit tests, MockMvc controller tests and integration tests with a real PostgreSQL and Redis (Testcontainers), including payment, refund and account security scenarios.
+- **120+ frontend tests** (Vitest and React Testing Library): sign-in and route guards, cart and checkout, live order updates, admin order rules, reviews.
+- **Zero warnings:** the Java compiler runs with `-Werror`, ESLint with `--max-warnings 0`. Checkstyle, ESLint rules (including accessibility and unhandled promises) and Knip (unused code) run in CI.
 
-## Security Highlights
+Coverage report: `cd backend && ./gradlew jacocoTestReport`, then open `backend/build/reports/jacoco/test/html/index.html`.
 
-- **Role-Based Access Control (RBAC):** separate workflows and permissions for User, Admin, and Courier, enforced at both API and UI level.
-- **API rate limiting:** configurable per-endpoint throttling via Bucket4j backed by Redis, so limits are shared across instances; buckets expire via Redis TTL. Behind the Vercel proxy the client IP comes from `X-Forwarded-For` only when the request carries a shared proxy secret, so it cannot be spoofed by calling the backend directly.
-- **Reduced account enumeration:** login, password reset and resend-verification answer the same way whether or not the account exists; a Google-only account gets its sign-in hint by email. Registration and email change still report that an address is taken.
-- **Single-use tokens:** email verification, password reset and email change tokens are consumed atomically; changing or resetting the password revokes pending reset and email change requests.
-- **Token revocation trade-off:** if Redis is unavailable, the JWT blacklist check fails open so that signed-in users are not locked out. A logged-out token can then work until it expires; password, email and role changes are still enforced through the token version stored in the database.
-- **Upload validation:** product images are checked by file signature (JPEG/PNG/WebP magic bytes), not only by the declared content type.
-- **Security hardening:** CSP/HSTS/X-Frame-Options headers (Nginx in Docker Compose, `vercel.json` on Vercel), Dependabot version updates across npm/Gradle/GitHub Actions/Docker, authenticated WebSocket subscriptions.
-- **Auth:** JWT + Google OAuth2 login, email verification required before account access, BCrypt password hashing, current password required to change email.
+## Quick start
 
----
-
-## Tech Stack
-
-### Backend
-
-| Technology                    | Purpose                                        |
-| :---------------------------- | :--------------------------------------------- |
-| Java 21, Spring Boot 4        | Application framework                          |
-| Spring Security, Google OAuth2 Client, jjwt | Authentication and authorization (JWT in httpOnly cookie) |
-| Spring Data JPA / Hibernate   | Persistence                                    |
-| PostgreSQL 16, Flyway         | Database and schema migrations                 |
-| Redis 7                       | Cache, JWT blacklist, rate-limit buckets       |
-| Bucket4j                      | Rate limiting                                  |
-| MapStruct                     | DTO mapping                                    |
-| WebSocket / STOMP             | Real-time order status updates                 |
-| Stripe                        | Online payments                                |
-| Brevo                         | Transactional email (HTTP API via `RestClient`) |
-| Cloudinary                    | Image storage                                  |
-| Spring AOP, Spring Scheduling | Audit logging, rate limiting, scheduled cleanup |
-| JUnit 5, Mockito, Testcontainers, ArchUnit | Testing                           |
-
-### Frontend
-
-| Technology                    | Purpose                                        |
-| :---------------------------- | :--------------------------------------------- |
-| React 19, TypeScript          | UI                                             |
-| Vite                          | Build and dev server                           |
-| React Router                  | Routing                                        |
-| Axios                         | HTTP client                                    |
-| STOMP.js, SockJS              | Real-time order tracking                       |
-| dnd-kit                       | Drag-and-drop in the admin panel               |
-| CSS Modules                   | Component-scoped styles                        |
-| Vitest, React Testing Library | Testing                                        |
-
-### DevOps & Tools
-
-| Technology     | Description                   |
-| :------------- | :----------------------------- |
-| Docker         | Containerization                |
-| Docker Compose | Multi-container orchestration  |
-| Prometheus     | Metrics collection              |
-| Grafana        | Metrics dashboards              |
-| GitHub Actions | CI/CD pipeline                  |
-| Render / Vercel / Neon / Upstash | Free-tier cloud deployment (backend / frontend / PostgreSQL / Redis) |
-
----
-
-## Getting Started
-
-### Option 1: Docker Setup (Recommended)
+You need Docker.
 
 ```bash
 git clone https://github.com/AntonBas/sushi-shop.git
@@ -212,135 +112,52 @@ cp .env.example .env
 docker compose up -d
 ```
 
-`.env` holds the values listed in [`.env.example`](.env.example).
+Fill in the values in [`.env`](.env.example) before starting.
 
-| Service     | URL                                   |
-| ----------- | ------------------------------------- |
-| Frontend    | http://localhost:5173                 |
-| Backend API | http://localhost:8080                 |
-| Swagger     | http://localhost:8080/swagger-ui.html |
+| Service | Address |
+| :--- | :--- |
+| Website | http://localhost:5173 |
+| API | http://localhost:8080 |
+| Swagger (API docs) | http://localhost:8080/swagger-ui.html |
 
-Monitoring (Prometheus at http://localhost:9090, Grafana at
-http://localhost:3000) and an ngrok tunnel for Stripe webhooks run with
-`docker compose --profile dev up -d`. Grafana starts with Prometheus already
-connected and a "Sushi Backend" dashboard (HTTP traffic, JVM, DB pool, cache, logs).
+Prometheus (http://localhost:9090), Grafana (http://localhost:3000) and an ngrok tunnel for Stripe webhooks start with `docker compose --profile dev up -d`.
 
-Swagger UI is available in the `local` and `docker` profiles and disabled in `prod`.
-
-### Option 2: Local Development Setup
-
-Backend and frontend run on the host, Postgres and Redis in Docker.
-
-**Backend**
-
-```bash
-cp .env.example .env
-```
+**Development with hot reload** (backend and frontend on your machine, database and Redis in Docker; needs JDK 21 and Node 22.23.4 or newer):
 
 ```bash
 docker compose up -d postgres redis
-cd backend
-./gradlew bootRun
+cd backend && ./gradlew bootRun
+cd frontend && npm install && npm run dev
 ```
 
-`bootRun` uses the `local` Spring profile and runs from the repository root, so the
-backend reads the root `.env` directly. In IntelliJ, set the run configuration's
-working directory to the repository root and the active profile to `local`.
-Backend: http://localhost:8080.
+Test accounts are created only locally, with `SEED_DEMO_USERS=true`:
 
-**Frontend**
+| Role | Email | Password |
+| :--- | :--- | :--- |
+| User | user@test.com | user |
+| Admin | admin@test.com | admin |
+| Courier | courier@test.com | courier |
 
-```bash
-cd frontend
-npm install
-npm run dev
-```
+## Deployment
 
-Frontend: http://localhost:5173. Vite proxies `/api`, `/ws`, `/oauth2`
-and `/login/oauth2` to the backend.
+The live demo uses free tiers: Vercel (frontend), Render (backend in Docker), Neon (PostgreSQL), Upstash (Redis) and Cloudinary (images). REST calls go through a Vercel rewrite, so the browser sees one domain. Render and Vercel deploy `master` through their Git integrations; `develop` builds Vercel previews. Render's free plan sleeps after 15 minutes without requests.
 
-### Cloud Deployment (Free Tier)
+Server settings are listed in [`.env.example`](.env.example): use `SPRING_PROFILES_ACTIVE=prod` on Render, point the Stripe webhook to `<backend URL>/api/payments/webhook`, and add `<backend URL>/login/oauth2/code/google` as a Google redirect address.
 
-Frontend and backend run on different domains. REST calls stay same-origin
-through a Vercel rewrite of `/api/*` to Render; the WebSocket connection and
-Google OAuth login go to Render directly.
+## Branches and CI
 
-| Component  | Service                    |
-| ---------- | --------------------------- |
-| Frontend   | Vercel (root dir: `frontend`) |
-| Backend    | Render — Free Web Service, Docker (root dir: `backend`) |
-| PostgreSQL | Neon (free tier)             |
-| Redis      | Upstash (free tier, TLS)     |
-| Product images | Cloudinary (free tier) |
+- `master` is production, `develop` is development.
+- GitHub Actions runs on every push and pull request: backend build with Checkstyle and tests, frontend lint, unused-code check, tests and build, then both Docker images. Dependabot opens update pull requests; the ones for `develop` merge automatically when checks pass.
 
-Configuration:
-- **Render:** `SPRING_PROFILES_ACTIVE=prod` plus the "All profiles" and "prod"
-  variables from [`.env.example`](.env.example)
-- **Vercel:** `VITE_API_URL` points to the Render backend; `PROXY_SECRET` (same value as on
-  Render) is added to proxied `/api` requests by a transform rule in `vercel.json`
-- **Google OAuth:** `<Render URL>/login/oauth2/code/google` is an authorized redirect URI
-- **Stripe:** the webhook targets `<Render URL>/api/payments/webhook`
-- **Branches:** Render and Vercel both deploy production from `master`;
-  `develop` builds Vercel preview deployments
+## Security
 
-Render's free tier sleeps after 15 minutes of inactivity, so the first
-request after a pause can take up to a minute.
+Passwords are hashed with BCrypt, sessions use a JWT in an httpOnly cookie, and requests are rate limited per endpoint (Bucket4j on Redis). Uploaded images are checked by file signature, not only by the declared type. Security headers (CSP, HSTS, X-Frame-Options) are set. To report a vulnerability, see [SECURITY.md](SECURITY.md).
 
----
+## Known limits
 
-## Testing
-
-Codebase is kept at zero warnings: ESLint runs with `--max-warnings 0` in CI
-and the Java compiler runs with `-Werror` (unchecked operations, MapStruct
-unmapped properties), so any warning fails the build. Code rules are
-enforced automatically: Checkstyle (no wildcard or unused imports, no tabs,
-no code comments), ESLint with
-`jsx-a11y` (keyboard-accessible interactions), type-aware `no-unsafe-*`
-rules (no `any` leaking from API responses or `JSON.parse`), `no-floating-promises` /
-`no-misused-promises` (no unhandled rejections), `no-console`
-and a no-comments rule, plus Knip for unused files, exports and dependencies.
-
-### Backend
-
-- **Unit tests:** JUnit 5 + Mockito — services, mappers, validators, aspects
-- **Integration tests:** Testcontainers with real PostgreSQL and Redis — Flyway migrations, repository queries, full HTTP → service → database scenarios
-- **Controller tests:** MockMvc — REST API endpoints
-- **Rate limiting tests:** Bucket4j token bucket behavior
-- **590+ tests, ~90% line / 76% branch coverage** (JaCoCo). Run `./gradlew jacocoTestReport`
-  and open `backend/build/reports/jacoco/test/html/index.html`.
-
-### Frontend
-
-- **Unit/component tests:** Vitest + React Testing Library
-- **Covered flows:** authentication and route guards, cart and checkout,
-  live order updates over WebSocket, admin order status rules, reviews,
-  list state in the URL
-- **120+ tests**; coverage: `npm run test:coverage` (v8 provider), report at
-  `frontend/coverage/index.html`
-
----
-
-## CI/CD
-
-GitHub Actions (`.github/workflows/ci.yml`) runs on pushes and PRs to `master`/`develop`: backend
-build + Checkstyle + tests (Gradle), frontend lint + unused-code check + tests + build (ESLint, Knip, Vitest,
-`tsc -b`, Vite), then builds both Docker images. The workflow itself does not deploy: Render and Vercel
-deploy `master` through their Git integrations, and the stack can also be self-hosted with
-`docker compose up -d` (see [Getting Started](#getting-started)).
-
----
-
-## Test Users
-
-Created on startup with `SEED_DEMO_USERS=true`, local environment only.
-
-| Role    | Email             | Password |
-|---------|-------------------|----------|
-| User    | user@test.com     | user     |
-| Admin   | admin@test.com    | admin    |
-| Courier | courier@test.com  | courier  |
-
----
+- If Redis is down, signed-out tokens are not rejected until they expire, so users are not locked out. Password, email and role changes still take effect through the token version in the database.
+- Registration and email change still say when an address is already taken.
+- The free hosting is slow after a pause: the first request can take up to a minute.
 
 ## License
 
