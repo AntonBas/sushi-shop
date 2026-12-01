@@ -132,6 +132,7 @@ class PasswordResetServiceTest {
                 .id(1L)
                 .email("anton@example.com")
                 .password("oldHashed")
+                .pendingEmail("attacker@example.com")
                 .tokenVersion(0)
                 .build();
 
@@ -141,7 +142,7 @@ class PasswordResetServiceTest {
                 .user(user)
                 .build();
 
-        when(tokenService.validateAndGetToken("token123", TokenType.PASSWORD_RESET))
+        when(tokenService.consumeToken("token123", TokenType.PASSWORD_RESET))
                 .thenReturn(token);
         when(passwordEncoder.matches("newPass123", "oldHashed")).thenReturn(false);
         when(passwordEncoder.encode("newPass123")).thenReturn("hashed");
@@ -151,7 +152,8 @@ class PasswordResetServiceTest {
         assertThat(user.getPassword()).isEqualTo("hashed");
         assertThat(user.getTokenVersion()).isEqualTo(1);
         verify(userRepository).save(user);
-        verify(tokenService).invalidateAllByUserAndType(1L, TokenType.PASSWORD_RESET);
+        verify(tokenService).invalidateAccountRecoveryTokens(1L);
+        assertThat(user.getPendingEmail()).isNull();
         verify(mailService).sendPasswordChangedNotification("anton@example.com");
 
         var eventCaptor = ArgumentCaptor.forClass(UserSessionsInvalidatedEvent.class);
@@ -175,7 +177,7 @@ class PasswordResetServiceTest {
                 .user(user)
                 .build();
 
-        when(tokenService.validateAndGetToken("token123", TokenType.PASSWORD_RESET))
+        when(tokenService.consumeToken("token123", TokenType.PASSWORD_RESET))
                 .thenReturn(token);
         when(passwordEncoder.matches("newPass123", "oldHashed")).thenReturn(true);
 

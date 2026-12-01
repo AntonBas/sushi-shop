@@ -109,7 +109,9 @@ public class UserService {
         var oldTokenVersion = user.getTokenVersion();
         user.setPassword(passwordEncoder.encode(request.newPassword()));
         user.setTokenVersion(oldTokenVersion + 1);
+        user.setPendingEmail(null);
         userRepository.save(user);
+        eventPublisher.publishEvent(new PasswordChangedEvent(user.getId()));
         eventPublisher.publishEvent(new UserSessionsInvalidatedEvent(this, email, oldTokenVersion));
         mailService.sendPasswordChangedNotification(email);
         log.info("Password changed for {}", email);

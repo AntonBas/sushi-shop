@@ -4,9 +4,11 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.boot.cache.autoconfigure.RedisCacheManagerBuilderCustomizer;
 import org.springframework.cache.Cache;
+import org.springframework.cache.CacheManager;
 import org.springframework.cache.annotation.CachingConfigurer;
 import org.springframework.cache.annotation.EnableCaching;
 import org.springframework.cache.interceptor.CacheErrorHandler;
+import org.springframework.cache.transaction.TransactionAwareCacheManagerProxy;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.data.redis.cache.RedisCacheConfiguration;
@@ -29,8 +31,15 @@ import java.util.Map;
 public class RedisConfig implements CachingConfigurer {
 
     @Bean
-    public RedisCacheManager cacheManager(RedisConnectionFactory connectionFactory,
-                                          ObjectProvider<RedisCacheManagerBuilderCustomizer> customizers) {
+    public CacheManager cacheManager(RedisConnectionFactory connectionFactory,
+                                     ObjectProvider<RedisCacheManagerBuilderCustomizer> customizers) {
+        var redisCacheManager = redisCacheManager(connectionFactory, customizers);
+        redisCacheManager.afterPropertiesSet();
+        return new TransactionAwareCacheManagerProxy(new FailSafeCacheManager(redisCacheManager, errorHandler()));
+    }
+
+    RedisCacheManager redisCacheManager(RedisConnectionFactory connectionFactory,
+                                        ObjectProvider<RedisCacheManagerBuilderCustomizer> customizers) {
         RedisCacheConfiguration defaultConfig = defaultCacheConfig();
 
         Map<String, RedisCacheConfiguration> cacheConfigurations = new HashMap<>();

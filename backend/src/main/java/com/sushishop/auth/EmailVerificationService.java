@@ -34,7 +34,7 @@ public class EmailVerificationService {
                 .filter(User::isEmailVerified).isPresent()) {
             throw new BadRequestException("Email already verified", "EMAIL_ALREADY_VERIFIED");
         }
-        var tokenEntity = tokenService.validateAndGetToken(verificationToken, TokenType.EMAIL_VERIFICATION);
+        var tokenEntity = tokenService.consumeToken(verificationToken, TokenType.EMAIL_VERIFICATION);
 
         var user = tokenEntity.getUser();
         user.setEmailVerified(true);

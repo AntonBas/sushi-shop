@@ -171,6 +171,8 @@ class UserServiceTest {
         userService.changePassword("anton@example.com", request);
 
         assertThat(user.getPassword()).isEqualTo("hashedNew");
+        assertThat(user.getPendingEmail()).isNull();
+        verify(eventPublisher).publishEvent(new PasswordChangedEvent(user.getId()));
         assertThat(user.getTokenVersion()).isEqualTo(1);
         verify(userRepository).save(user);
         verify(mailService).sendPasswordChangedNotification("anton@example.com");

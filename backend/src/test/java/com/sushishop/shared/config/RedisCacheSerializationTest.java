@@ -70,7 +70,7 @@ class RedisCacheSerializationTest {
                 "popularProducts", new ProductCacheConfig().popularProductsCacheCustomizer(),
                 "activePromotions", new PromotionCacheConfig().activePromotionsCacheCustomizer()
         )).getBeanProvider(RedisCacheManagerBuilderCustomizer.class);
-        var cacheManager = new RedisConfig().cacheManager(Mockito.mock(RedisConnectionFactory.class), customizers);
+        var cacheManager = new RedisConfig().redisCacheManager(Mockito.mock(RedisConnectionFactory.class), customizers);
         cacheManager.afterPropertiesSet();
         return cacheManager.getCacheConfigurations();
     }

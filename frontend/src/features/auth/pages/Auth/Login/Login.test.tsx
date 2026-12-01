@@ -9,9 +9,7 @@ import { useResendVerification } from '@/features/auth/hooks/useResendVerificati
 vi.mock('@/context/useAuth')
 vi.mock('@/features/auth/hooks/useResendVerification')
 
-const OAUTH_NO_PASSWORD_ERROR = 'This account uses Google sign-in and has no password set. Sign in with Google, or use "Forgot password?" to set one.'
-
-function axiosErrorWithMessage(message: string, code: string) {
+function axiosErrorWithMessage(message: string, code?: string) {
   return new AxiosError(
     'Request failed',
     '400',
@@ -36,9 +34,12 @@ function renderLogin() {
 }
 
 describe('Login', () => {
-  it('shows a Google sign-in prompt when the account has no password set', async () => {
+  it.each([
+    ['Please verify your email before login', 'EMAIL_NOT_VERIFIED', 1],
+    ['Invalid email or password', undefined, 0],
+  ])('offers to resend verification only when the email is unverified: %s', async (message, code, resendButtons) => {
     vi.mocked(useAuth).mockReturnValue({
-      login: vi.fn().mockRejectedValue(axiosErrorWithMessage(OAUTH_NO_PASSWORD_ERROR, 'PASSWORD_NOT_SET')),
+      login: vi.fn().mockRejectedValue(axiosErrorWithMessage(message, code)),
     } as unknown as ReturnType<typeof useAuth>)
     vi.mocked(useResendVerification).mockReturnValue({
       resend: vi.fn(),
@@ -55,10 +56,9 @@ describe('Login', () => {
     fireEvent.change(screen.getByLabelText('Password'), { target: { value: 'password123' } })
     fireEvent.click(screen.getByRole('button', { name: 'Login' }))
 
-    await waitFor(() => expect(screen.getByText(OAUTH_NO_PASSWORD_ERROR)).toBeInTheDocument())
+    await waitFor(() => expect(screen.getByText(message)).toBeInTheDocument())
 
-    expect(screen.getAllByRole('button', { name: 'Continue with Google' })).toHaveLength(2)
-    expect(screen.getByRole('link', { name: 'set a password' })).toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: /Resend verification email/ })).not.toBeInTheDocument()
+    expect(screen.queryAllByRole('button', { name: /Resend verification email/ })).toHaveLength(resendButtons)
+    expect(screen.getAllByRole('button', { name: 'Continue with Google' })).toHaveLength(1)
   })
 })

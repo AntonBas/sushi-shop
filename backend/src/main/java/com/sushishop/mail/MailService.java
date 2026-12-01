@@ -71,6 +71,14 @@ public class MailService {
                 baseUrl + "/reset-password?token=" + token));
     }
 
+    public void sendPasswordlessSignInHint(String to) {
+        dispatch(() -> sendStyledEmail(to, "How to sign in to Sushi Bas Shop",
+                "Sign In With Google",
+                "Someone tried to sign in with a password, but this account has none. Use \"Continue with Google\" on the login page, or set a password with the button below.",
+                "Set Password",
+                baseUrl + "/forgot-password"));
+    }
+
     public void sendPasswordChangedNotification(String to) {
         dispatch(() -> sendPlainEmail(to, "Your Sushi Bas Shop password was changed",
                 "Password Changed",

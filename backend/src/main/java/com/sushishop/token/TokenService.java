@@ -51,8 +51,8 @@ public class TokenService {
                 .map(Token::getUser);
     }
 
-    @Transactional(readOnly = true)
-    public Token validateAndGetToken(String tokenValue, TokenType expectedType) {
+    @Transactional
+    public Token consumeToken(String tokenValue, TokenType expectedType) {
         var tokenEntity = tokenRepository.findByToken(hash(tokenValue))
                 .orElseThrow(() -> new BadRequestException("Invalid or expired token"));
 
@@ -68,12 +68,22 @@ public class TokenService {
             throw new BadRequestException("Invalid token type");
         }
 
+        if (tokenRepository.markUsed(tokenEntity.getId()) == 0) {
+            throw new BadRequestException("Token already used");
+        }
+
         return tokenEntity;
     }
 
     @Transactional
     public void invalidateAllByUserAndType(Long userId, TokenType type) {
         tokenRepository.invalidateAllByUserAndType(userId, type);
+    }
+
+    @Transactional
+    public void invalidateAccountRecoveryTokens(Long userId) {
+        invalidateAllByUserAndType(userId, TokenType.PASSWORD_RESET);
+        invalidateAllByUserAndType(userId, TokenType.EMAIL_CHANGE);
     }
 
     static String hash(String rawToken) {

@@ -51,7 +51,7 @@ class EmailVerificationServiceTest {
                 .user(user)
                 .build();
 
-        when(tokenService.validateAndGetToken("token123", TokenType.EMAIL_VERIFICATION))
+        when(tokenService.consumeToken("token123", TokenType.EMAIL_VERIFICATION))
                 .thenReturn(token);
 
         emailVerificationService.verifyEmail("token123");

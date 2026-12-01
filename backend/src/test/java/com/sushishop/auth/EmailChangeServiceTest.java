@@ -198,7 +198,7 @@ class EmailChangeServiceTest {
                 .user(user)
                 .build();
 
-        when(tokenService.validateAndGetToken("token123", TokenType.EMAIL_CHANGE)).thenReturn(token);
+        when(tokenService.consumeToken("token123", TokenType.EMAIL_CHANGE)).thenReturn(token);
         when(userRepository.existsByEmail("new@example.com")).thenReturn(false);
         when(cacheManager.getCache("users")).thenReturn(usersCache);
         when(userMapper.toResponse(user)).thenReturn(
@@ -233,7 +233,7 @@ class EmailChangeServiceTest {
                 .user(user)
                 .build();
 
-        when(tokenService.validateAndGetToken("token123", TokenType.EMAIL_CHANGE)).thenReturn(token);
+        when(tokenService.consumeToken("token123", TokenType.EMAIL_CHANGE)).thenReturn(token);
 
         assertThatThrownBy(() -> emailChangeService.confirmEmailChange("token123"))
                 .isInstanceOf(BadRequestException.class)
@@ -254,7 +254,7 @@ class EmailChangeServiceTest {
                 .user(user)
                 .build();
 
-        when(tokenService.validateAndGetToken("token123", TokenType.EMAIL_CHANGE)).thenReturn(token);
+        when(tokenService.consumeToken("token123", TokenType.EMAIL_CHANGE)).thenReturn(token);
         when(userRepository.existsByEmail("new@example.com")).thenReturn(true);
 
         assertThatThrownBy(() -> emailChangeService.confirmEmailChange("token123"))

@@ -12,6 +12,10 @@ public interface TokenRepository extends JpaRepository<Token, Long> {
     Optional<Token> findByToken(String token);
 
     @Modifying
+    @Query("UPDATE Token t SET t.used = true WHERE t.id = :id AND t.used = false")
+    int markUsed(@Param("id") Long id);
+
+    @Modifying
     @Query("UPDATE Token t SET t.used = true WHERE t.user.id = :userId AND t.tokenType = :type AND t.used = false")
     void invalidateAllByUserAndType(@Param("userId") Long userId, @Param("type") TokenType type);
 

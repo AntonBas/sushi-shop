@@ -16,6 +16,9 @@ public class CustomUserDetailsService implements UserDetailsService {
     @Override
     @Nonnull
     public UserDetails loadUserByUsername(@Nonnull String email) throws UsernameNotFoundException {
-        return userRepository.findByEmail(email).map(CustomUserDetails::new).orElseThrow(() -> new UsernameNotFoundException("User not found: " + email));
+        return userRepository.findByEmail(email)
+                .filter(user -> user.getPassword() != null)
+                .map(CustomUserDetails::new)
+                .orElseThrow(() -> new UsernameNotFoundException("User not found: " + email));
     }
 }
