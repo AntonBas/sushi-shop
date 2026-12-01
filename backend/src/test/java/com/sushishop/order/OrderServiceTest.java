@@ -54,7 +54,7 @@ class OrderServiceTest {
         order.setUser(User.builder().email("anton@example.com").build());
         var expected = new OrderResponse(1L, "Anton", "test@test.com", "+380961791111", null,
                 DeliveryMethod.PICKUP, PaymentMethod.ON_DELIVERY, "ON_DELIVERY", OrderStatus.NEW,
-                BigDecimal.ZERO, null, List.of());
+                BigDecimal.ZERO, null, List.of(), null);
 
         when(orderRepository.findById(1L)).thenReturn(Optional.of(order));
         when(orderMapper.toResponse(order)).thenReturn(expected);
@@ -70,7 +70,7 @@ class OrderServiceTest {
         order.setUser(User.builder().email("anton@example.com").build());
         var expected = new OrderResponse(1L, "Anton", "test@test.com", "+380961791111", null,
                 DeliveryMethod.PICKUP, PaymentMethod.ON_DELIVERY, "ON_DELIVERY", OrderStatus.NEW,
-                BigDecimal.ZERO, null, List.of());
+                BigDecimal.ZERO, null, List.of(), null);
 
         when(orderRepository.findById(1L)).thenReturn(Optional.of(order));
         when(orderMapper.toResponse(order)).thenReturn(expected);
@@ -100,7 +100,7 @@ class OrderServiceTest {
                 .build();
         var expected = new OrderResponse(1L, "Anton", "test@test.com", "+380961791111", null,
                 DeliveryMethod.DELIVERY, PaymentMethod.ON_DELIVERY, "ON_DELIVERY", OrderStatus.CONFIRMED,
-                BigDecimal.ZERO, null, List.of());
+                BigDecimal.ZERO, null, List.of(), null);
 
         when(orderRepository.findById(1L)).thenReturn(Optional.of(order));
         when(orderRepository.save(order)).thenReturn(order);
@@ -121,7 +121,7 @@ class OrderServiceTest {
                 .build();
         var expected = new OrderResponse(1L, "Anton", "test@test.com", "+380961791111", null,
                 DeliveryMethod.PICKUP, PaymentMethod.ON_DELIVERY, "ON_DELIVERY", OrderStatus.READY,
-                BigDecimal.ZERO, null, List.of());
+                BigDecimal.ZERO, null, List.of(), null);
 
         when(orderRepository.findById(1L)).thenReturn(Optional.of(order));
         when(orderRepository.save(order)).thenReturn(order);
@@ -141,7 +141,7 @@ class OrderServiceTest {
                 .build();
         var expected = new OrderResponse(1L, "Anton", "test@test.com", "+380961791111", null,
                 DeliveryMethod.PICKUP, PaymentMethod.ON_DELIVERY, "ON_DELIVERY", OrderStatus.DELIVERED,
-                BigDecimal.ZERO, null, List.of());
+                BigDecimal.ZERO, null, List.of(), null);
 
         when(orderRepository.findById(1L)).thenReturn(Optional.of(order));
         when(orderRepository.save(order)).thenReturn(order);

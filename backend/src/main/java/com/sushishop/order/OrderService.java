@@ -85,11 +85,7 @@ public class OrderService {
         order.setPaid(true);
         if (order.getStatus() != OrderStatus.NEW) {
             orderRepository.save(order);
-            if (order.getStatus() == OrderStatus.CANCELLED) {
-                log.error("Payment received for cancelled order {}, manual refund required", orderId);
-            } else {
-                log.warn("Payment received for order {} in status {}, status left unchanged", orderId, order.getStatus());
-            }
+            log.warn("Payment received for order {} in status {}, status left unchanged", orderId, order.getStatus());
             return;
         }
         order.setStatus(OrderStatus.CONFIRMED);

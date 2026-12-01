@@ -3,6 +3,7 @@ package com.sushishop.order.dto;
 import com.sushishop.order.DeliveryMethod;
 import com.sushishop.order.OrderStatus;
 import com.sushishop.order.PaymentMethod;
+import com.sushishop.order.RefundStatus;
 import io.swagger.v3.oas.annotations.media.Schema;
 
 import java.math.BigDecimal;
@@ -36,6 +37,9 @@ public record UserOrderResponse(
         LocalDateTime createdAt,
 
         @Schema(description = "Order items")
-        List<OrderItemResponse> items
+        List<OrderItemResponse> items,
+
+        @Schema(description = "Refund status, absent when no refund was needed", example = "REFUNDED")
+        RefundStatus refundStatus
 ) {
 }

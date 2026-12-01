@@ -4,6 +4,7 @@ import com.sushishop.order.Order;
 import com.sushishop.order.OrderService;
 import com.sushishop.order.OrderStatus;
 import com.sushishop.order.PaymentMethod;
+import com.sushishop.order.RefundStatus;
 import com.sushishop.shared.event.PaymentConfirmedEvent;
 import com.sushishop.shared.exception.core.BadRequestException;
 import com.sushishop.shared.exception.core.ConflictException;
@@ -94,6 +95,43 @@ class PaymentServiceTest {
         assertThat(payment.getStatus()).isEqualTo(PaymentStatus.PAID);
         verify(paymentRepository).save(payment);
         verify(eventPublisher).publishEvent(any(PaymentConfirmedEvent.class));
+    }
+
+    @Test
+    void shouldRequestRefundWhenCancelledOrderIsPaid() {
+        var order = Order.builder().id(1L).paymentMethod(PaymentMethod.ONLINE).status(OrderStatus.CANCELLED).build();
+        var payment = Payment.builder()
+                .id(5L)
+                .stripeSessionId("sess_123")
+                .status(PaymentStatus.EXPIRED)
+                .order(order)
+                .build();
+        when(paymentRepository.findByStripeSessionId("sess_123")).thenReturn(Optional.of(payment));
+
+        paymentService.confirmPayment("sess_123");
+
+        assertThat(payment.getStatus()).isEqualTo(PaymentStatus.REFUND_PENDING);
+        assertThat(order.getRefundStatus()).isEqualTo(RefundStatus.PENDING);
+        assertThat(order.isPaid()).isFalse();
+        verify(eventPublisher).publishEvent(new RefundRequiredEvent(5L, "sess_123"));
+    }
+
+    @Test
+    void shouldRequestRefundWhenOrderIsAlreadyPaid() {
+        var order = Order.builder().id(1L).paymentMethod(PaymentMethod.ONLINE).status(OrderStatus.CONFIRMED).paid(true).build();
+        var payment = Payment.builder()
+                .id(6L)
+                .stripeSessionId("sess_456")
+                .status(PaymentStatus.PENDING)
+                .order(order)
+                .build();
+        when(paymentRepository.findByStripeSessionId("sess_456")).thenReturn(Optional.of(payment));
+
+        paymentService.confirmPayment("sess_456");
+
+        assertThat(payment.getStatus()).isEqualTo(PaymentStatus.REFUND_PENDING);
+        verify(eventPublisher).publishEvent(new RefundRequiredEvent(6L, "sess_456"));
+        verify(eventPublisher, never()).publishEvent(any(PaymentConfirmedEvent.class));
     }
 
     @Test

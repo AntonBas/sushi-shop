@@ -71,7 +71,7 @@ class OrderControllerTest {
 
         var response = new OrderResponse(1L, "Anton", "test@test.com", "+380961791111",
                 new AddressResponse("Lviv", "Zelena", "204", "280", "code 123"),
-                DeliveryMethod.DELIVERY, PaymentMethod.ON_DELIVERY, "ON_DELIVERY", OrderStatus.NEW, new BigDecimal("500.00"), null, List.of());
+                DeliveryMethod.DELIVERY, PaymentMethod.ON_DELIVERY, "ON_DELIVERY", OrderStatus.NEW, new BigDecimal("500.00"), null, List.of(), null);
 
         when(orderCreationService.create(any(CreateOrderRequest.class), eq("test@test.com"))).thenReturn(response);
 
@@ -121,7 +121,7 @@ class OrderControllerTest {
     @Test
     @WithMockUser(username = "test@test.com")
     void shouldGetMyOrders() throws Exception {
-        var response = new UserOrderResponse(1L, "test@test.com", OrderStatus.NEW, DeliveryMethod.DELIVERY, PaymentMethod.ON_DELIVERY, "ON_DELIVERY", BigDecimal.ZERO, null, List.of());
+        var response = new UserOrderResponse(1L, "test@test.com", OrderStatus.NEW, DeliveryMethod.DELIVERY, PaymentMethod.ON_DELIVERY, "ON_DELIVERY", BigDecimal.ZERO, null, List.of(), null);
         Page<UserOrderResponse> page = new PageImpl<>(List.of(response));
 
         when(orderQueryService.getByUser(eq("test@test.com"), any(Pageable.class))).thenReturn(page);
@@ -135,7 +135,7 @@ class OrderControllerTest {
     @Test
     @WithMockUser(roles = {"ADMIN"})
     void shouldGetAllOrders() throws Exception {
-        var response = new OrderResponse(1L, "Anton", "test@test.com", "+380961791111", null, DeliveryMethod.PICKUP, PaymentMethod.ON_DELIVERY, "ON_DELIVERY", OrderStatus.NEW, BigDecimal.ZERO, null, List.of());
+        var response = new OrderResponse(1L, "Anton", "test@test.com", "+380961791111", null, DeliveryMethod.PICKUP, PaymentMethod.ON_DELIVERY, "ON_DELIVERY", OrderStatus.NEW, BigDecimal.ZERO, null, List.of(), null);
         Page<OrderResponse> page = new PageImpl<>(List.of(response));
 
         when(orderQueryService.getAll(any(Pageable.class), isNull(), isNull(), isNull(), isNull())).thenReturn(page);
@@ -155,7 +155,7 @@ class OrderControllerTest {
     @Test
     @WithMockUser(username = "test@test.com")
     void shouldGetById() throws Exception {
-        var response = new OrderResponse(1L, "Anton", "test@test.com", "+380961791111", null, DeliveryMethod.PICKUP, PaymentMethod.ON_DELIVERY, "ON_DELIVERY", OrderStatus.NEW, BigDecimal.ZERO, null, List.of());
+        var response = new OrderResponse(1L, "Anton", "test@test.com", "+380961791111", null, DeliveryMethod.PICKUP, PaymentMethod.ON_DELIVERY, "ON_DELIVERY", OrderStatus.NEW, BigDecimal.ZERO, null, List.of(), null);
 
         when(orderService.getById(1L, "test@test.com", false)).thenReturn(response);
 
@@ -167,7 +167,7 @@ class OrderControllerTest {
     @Test
     @WithMockUser(roles = {"ADMIN"})
     void shouldUpdateStatus() throws Exception {
-        var response = new OrderResponse(1L, "Anton", "test@test.com", "+380961791111", null, DeliveryMethod.PICKUP, PaymentMethod.ON_DELIVERY, "ON_DELIVERY", OrderStatus.COOKING, BigDecimal.ZERO, null, List.of());
+        var response = new OrderResponse(1L, "Anton", "test@test.com", "+380961791111", null, DeliveryMethod.PICKUP, PaymentMethod.ON_DELIVERY, "ON_DELIVERY", OrderStatus.COOKING, BigDecimal.ZERO, null, List.of(), null);
 
         when(orderService.updateStatus(eq(1L), any())).thenReturn(response);
 

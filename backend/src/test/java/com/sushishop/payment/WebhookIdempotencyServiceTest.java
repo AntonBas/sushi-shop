@@ -11,12 +11,13 @@ import org.springframework.data.redis.core.ValueOperations;
 import java.time.Duration;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
 class WebhookIdempotencyServiceTest {
+
+    private static final String KEY = "stripe:webhook:evt_123";
 
     @Mock
     private StringRedisTemplate redisTemplate;
@@ -28,20 +29,37 @@ class WebhookIdempotencyServiceTest {
     private WebhookIdempotencyService webhookIdempotencyService;
 
     @Test
-    void shouldReturnTrueForFirstOccurrenceOfEvent() {
+    void shouldClaimNewEventWithShortProcessingTtl() {
         when(redisTemplate.opsForValue()).thenReturn(valueOperations);
-        when(valueOperations.setIfAbsent(eq("stripe:webhook:evt_123"), eq("1"), any(Duration.class)))
-                .thenReturn(true);
+        when(valueOperations.setIfAbsent(KEY, "processing", Duration.ofMinutes(2))).thenReturn(true);
 
-        assertThat(webhookIdempotencyService.markProcessed("evt_123")).isTrue();
+        assertThat(webhookIdempotencyService.claim("evt_123")).isEqualTo(WebhookIdempotencyService.Claim.ACQUIRED);
     }
 
     @Test
-    void shouldReturnFalseForDuplicateEvent() {
+    void shouldReportEventThatIsStillBeingProcessed() {
         when(redisTemplate.opsForValue()).thenReturn(valueOperations);
-        when(valueOperations.setIfAbsent(eq("stripe:webhook:evt_123"), eq("1"), any(Duration.class)))
-                .thenReturn(false);
+        when(valueOperations.setIfAbsent(KEY, "processing", Duration.ofMinutes(2))).thenReturn(false);
+        when(valueOperations.get(KEY)).thenReturn("processing");
 
-        assertThat(webhookIdempotencyService.markProcessed("evt_123")).isFalse();
+        assertThat(webhookIdempotencyService.claim("evt_123")).isEqualTo(WebhookIdempotencyService.Claim.IN_PROGRESS);
+    }
+
+    @Test
+    void shouldReportCompletedEvent() {
+        when(redisTemplate.opsForValue()).thenReturn(valueOperations);
+        when(valueOperations.setIfAbsent(KEY, "processing", Duration.ofMinutes(2))).thenReturn(false);
+        when(valueOperations.get(KEY)).thenReturn("completed");
+
+        assertThat(webhookIdempotencyService.claim("evt_123")).isEqualTo(WebhookIdempotencyService.Claim.COMPLETED);
+    }
+
+    @Test
+    void shouldKeepCompletedEventForOneDay() {
+        when(redisTemplate.opsForValue()).thenReturn(valueOperations);
+
+        webhookIdempotencyService.complete("evt_123");
+
+        verify(valueOperations).set(KEY, "completed", Duration.ofHours(24));
     }
 }

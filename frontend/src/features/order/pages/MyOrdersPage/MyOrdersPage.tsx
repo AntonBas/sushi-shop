@@ -14,6 +14,7 @@ import {
   ORDER_STATUS_COLORS,
   ORDER_STATUS_LABELS,
   PAYMENT_STATUS_LABELS,
+  REFUND_STATUS_LABELS,
 } from "@/types/enums";
 import type { Client, StompSubscription } from "@stomp/stompjs";
 import { useListSearchParams } from "@/hooks/common/useListSearchParams";
@@ -145,6 +146,11 @@ export default function MyOrdersPage() {
                       {PAYMENT_STATUS_LABELS[order.paymentStatus] ||
                         order.paymentStatus}
                     </span>
+                    {order.refundStatus && (
+                      <span className={styles.methodBadge}>
+                        {REFUND_STATUS_LABELS[order.refundStatus]}
+                      </span>
+                    )}
                     <span className={styles.orderTotal}>
                       {formatPrice(order.totalAmount)}₴
                     </span>

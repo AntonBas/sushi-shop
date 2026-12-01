@@ -1,5 +1,6 @@
 package com.sushishop.payment;
 
+import com.sushishop.shared.exception.core.ConflictException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -10,6 +11,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -34,18 +36,20 @@ class StripeWebhookServiceTest {
     }
 
     @Test
-    void shouldConfirmPaymentForNewEvent() {
-        when(webhookIdempotencyService.markProcessed("evt_123")).thenReturn(true);
+    void shouldMarkEventCompletedOnlyAfterPaymentIsConfirmed() {
+        when(webhookIdempotencyService.claim("evt_123")).thenReturn(WebhookIdempotencyService.Claim.ACQUIRED);
 
         stripeWebhookService.handle("{}", "sig_123");
 
-        verify(paymentService).confirmPayment("sess_123");
-        verify(webhookIdempotencyService, never()).unmark(anyString());
+        var order = inOrder(paymentService, webhookIdempotencyService);
+        order.verify(paymentService).confirmPayment("sess_123");
+        order.verify(webhookIdempotencyService).complete("evt_123");
+        verify(webhookIdempotencyService, never()).release(anyString());
     }
 
     @Test
-    void shouldSkipDuplicateEvent() {
-        when(webhookIdempotencyService.markProcessed("evt_123")).thenReturn(false);
+    void shouldAcknowledgeCompletedEventWithoutProcessingItAgain() {
+        when(webhookIdempotencyService.claim("evt_123")).thenReturn(WebhookIdempotencyService.Claim.COMPLETED);
 
         stripeWebhookService.handle("{}", "sig_123");
 
@@ -53,14 +57,37 @@ class StripeWebhookServiceTest {
     }
 
     @Test
-    void shouldUnmarkEventAndRethrowWhenConfirmPaymentFails() {
-        when(webhookIdempotencyService.markProcessed("evt_123")).thenReturn(true);
+    void shouldAskStripeToRetryWhileEventIsStillBeingProcessed() {
+        when(webhookIdempotencyService.claim("evt_123")).thenReturn(WebhookIdempotencyService.Claim.IN_PROGRESS);
+
+        assertThatThrownBy(() -> stripeWebhookService.handle("{}", "sig_123"))
+                .isInstanceOf(ConflictException.class);
+
+        verify(paymentService, never()).confirmPayment(anyString());
+        verify(webhookIdempotencyService, never()).complete(anyString());
+    }
+
+    @Test
+    void shouldReleaseEventAndRethrowWhenConfirmPaymentFails() {
+        when(webhookIdempotencyService.claim("evt_123")).thenReturn(WebhookIdempotencyService.Claim.ACQUIRED);
         doThrow(new RuntimeException("transient DB error")).when(paymentService).confirmPayment("sess_123");
 
         assertThatThrownBy(() -> stripeWebhookService.handle("{}", "sig_123"))
                 .isInstanceOf(RuntimeException.class)
                 .hasMessage("transient DB error");
 
-        verify(webhookIdempotencyService).unmark("evt_123");
+        verify(webhookIdempotencyService).release("evt_123");
+        verify(webhookIdempotencyService, never()).complete(anyString());
+    }
+
+    @Test
+    void shouldNotMarkEventCompletedWhenProcessingDiesWithAnError() {
+        when(webhookIdempotencyService.claim("evt_123")).thenReturn(WebhookIdempotencyService.Claim.ACQUIRED);
+        doThrow(new OutOfMemoryError("process died")).when(paymentService).confirmPayment("sess_123");
+
+        assertThatThrownBy(() -> stripeWebhookService.handle("{}", "sig_123"))
+                .isInstanceOf(OutOfMemoryError.class);
+
+        verify(webhookIdempotencyService, never()).complete(anyString());
     }
 }
