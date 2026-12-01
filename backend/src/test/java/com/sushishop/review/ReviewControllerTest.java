@@ -1,6 +1,6 @@
 package com.sushishop.review;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import com.sushishop.review.dto.CreateReviewReplyRequest;
 import com.sushishop.review.dto.CreateReviewRequest;
 import com.sushishop.review.dto.ReviewReplyResponse;

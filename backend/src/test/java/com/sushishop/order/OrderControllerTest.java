@@ -1,6 +1,6 @@
 package com.sushishop.order;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import com.sushishop.order.dto.CreateOrderRequest;
 import com.sushishop.order.dto.OrderItemRequest;
 import com.sushishop.order.dto.OrderResponse;
