@@ -21,7 +21,7 @@ An online sushi delivery shop. Customers browse the menu, order, pay by card and
 
 ## Screenshots
 
-An order from the menu to the admin panel: add to cart, checkout, then the admin moves the order to Cooking.
+An order from the menu to the admin panel: product page, cart, checkout, the customer's order list, and the admin view where the order is moving to Cooking.
 
 ![Order flow](docs/images/order-flow.gif)
 
