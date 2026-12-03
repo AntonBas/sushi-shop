@@ -120,7 +120,7 @@ services:
     restart: unless-stopped
 
   grafana:
-    image: grafana/grafana:12.4.15
+    image: grafana/grafana:12.4.16
     container_name: sushi-grafana
     profiles: [dev]
     depends_on:
