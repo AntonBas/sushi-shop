@@ -1,18 +1,18 @@
 import { useState, useEffect, useCallback } from "react";
-import { Star, Pencil, Trash2 } from "lucide-react";
 import { useAuth } from "@/context/useAuth";
 import { useApi } from "@/hooks/common/useApi";
 import * as reviewsApi from "@/features/review/api/reviews";
 import { useNotification } from "@/context/useNotification";
 import { getErrorMessage } from "@/api/errorMessage";
-import Button from "@/components/UI/Button/Button";
 import Pagination from "@/components/UI/Pagination/Pagination";
-import Modal from "@/components/UI/Modal/Modal";
 import type {
   ReviewResponse,
   ReviewReplyResponse,
   ReviewStatusResponse,
 } from "@/features/review/types/review";
+import ConfirmDeleteModal from "./ConfirmDeleteModal";
+import ReviewForm from "./ReviewForm";
+import ReviewItem from "./ReviewItem";
 import styles from "./ReviewSection.module.css";
 
 interface Props {
@@ -31,15 +31,9 @@ export default function ReviewSection({ productId }: Props) {
   const [totalReviewPages, setTotalReviewPages] = useState(0);
   const [totalReviews, setTotalReviews] = useState(0);
   const [reviewSort, setReviewSort] = useState("createdAt,desc");
-  const [newRating, setNewRating] = useState(5);
-  const [newComment, setNewComment] = useState("");
   const [editingId, setEditingId] = useState<number | null>(null);
-  const [editRating, setEditRating] = useState(5);
-  const [editComment, setEditComment] = useState("");
-  const [replyMessage, setReplyMessage] = useState("");
   const [replyingId, setReplyingId] = useState<number | null>(null);
   const [editingReplyId, setEditingReplyId] = useState<number | null>(null);
-  const [editReplyMessage, setEditReplyMessage] = useState("");
   const [deleteId, setDeleteId] = useState<number | null>(null);
   const [deleteReplyId, setDeleteReplyId] = useState<number | null>(null);
   const [reviewStatus, setReviewStatus] = useState<ReviewStatusResponse | null>(
@@ -99,32 +93,34 @@ export default function ReviewSection({ productId }: Props) {
     showNotification(getErrorMessage(err, fallback), "error");
   };
 
-  const handleSubmit = async (e: React.SyntheticEvent) => {
-    e.preventDefault();
+  const handleSubmit = async (rating: number, comment: string) => {
     try {
       await createApi.execute(() =>
         reviewsApi.createReview({
           productId,
-          rating: newRating,
-          comment: newComment || undefined,
+          rating,
+          comment: comment || undefined,
         }),
       );
     } catch {
-      return;
+      return false;
     }
-    setNewComment("");
-    setNewRating(5);
     setReviewStatus((prev) => (prev ? { ...prev, reviewed: true } : prev));
     loadReviews(reviewPage);
+    return true;
   };
 
-  const handleUpdate = async (reviewId: number) => {
+  const handleUpdate = async (
+    reviewId: number,
+    rating: number,
+    comment: string,
+  ) => {
     try {
       await updateApi.execute(() =>
         reviewsApi.updateReview(reviewId, {
           productId,
-          rating: editRating,
-          comment: editComment || undefined,
+          rating,
+          comment: comment || undefined,
         }),
       );
     } catch {
@@ -146,31 +142,27 @@ export default function ReviewSection({ productId }: Props) {
     }
   };
 
-  const handleReply = async (reviewId: number) => {
-    if (!replyMessage.trim()) return;
+  const handleReply = async (reviewId: number, message: string) => {
+    if (!message.trim()) return;
     try {
-      await replyApi.execute(() =>
-        reviewsApi.addReply(reviewId, { message: replyMessage }),
-      );
+      await replyApi.execute(() => reviewsApi.addReply(reviewId, { message }));
     } catch {
       return;
     }
-    setReplyMessage("");
     setReplyingId(null);
     loadReviews(reviewPage);
   };
 
-  const handleUpdateReply = async () => {
-    if (!editingReplyId || !editReplyMessage.trim()) return;
+  const handleUpdateReply = async (replyId: number, message: string) => {
+    if (!message.trim()) return;
     try {
       await updateReplyApi.execute(() =>
-        reviewsApi.updateReply(editingReplyId, { message: editReplyMessage }),
+        reviewsApi.updateReply(replyId, { message }),
       );
     } catch {
       return;
     }
     setEditingReplyId(null);
-    setEditReplyMessage("");
     loadReviews(reviewPage);
   };
 
@@ -183,17 +175,6 @@ export default function ReviewSection({ productId }: Props) {
     } catch (err: unknown) {
       showError(err, "Failed to delete reply");
     }
-  };
-
-  const startEdit = (review: ReviewResponse) => {
-    setEditingId(review.id);
-    setEditRating(review.rating);
-    setEditComment(review.comment || "");
-  };
-
-  const startEditReply = (reply: ReviewReplyResponse) => {
-    setEditingReplyId(reply.id);
-    setEditReplyMessage(reply.message);
   };
 
   return (
@@ -229,237 +210,38 @@ export default function ReviewSection({ productId }: Props) {
         reviewStatus &&
         !reviewStatus.reviewed &&
         reviewStatus.purchased && (
-          <form onSubmit={(e) => void handleSubmit(e)} className={styles.form}>
-            <div className={styles.stars}>
-              {[1, 2, 3, 4, 5].map((star) => (
-                <button
-                  key={star}
-                  type="button"
-                  onClick={() => setNewRating(star)}
-                  className={styles.starBtn}
-                  aria-label={`Rate ${star} star${star > 1 ? "s" : ""}`}
-                >
-                  <Star
-                    size={20}
-                    fill={star <= newRating ? "var(--color-rating)" : "none"}
-                    stroke="var(--color-rating)"
-                  />
-                </button>
-              ))}
-            </div>
-            <textarea
-              value={newComment}
-              onChange={(e) => setNewComment(e.target.value)}
-              placeholder="Share your thoughts... (optional)"
-              rows={3}
-              className={styles.textarea}
-              maxLength={250}
-            />
-            <Button type="submit" loading={createApi.loading}>
-              Submit Review
-            </Button>
-          </form>
+          <ReviewForm loading={createApi.loading} onSubmit={handleSubmit} />
         )}
       {reviews.length > 0 ? (
         <div className={styles.list}>
           {reviews.map((review) => (
-            <div key={review.id} className={styles.item}>
-              <div className={styles.header}>
-                <span className={styles.user}>{review.userName}</span>
-                <div className={styles.rating}>
-                  {Array.from({ length: 5 }).map((_, i) => (
-                    <Star
-                      key={i}
-                      size={14}
-                      fill={i < review.rating ? "var(--color-rating)" : "none"}
-                      stroke="var(--color-rating)"
-                    />
-                  ))}
-                </div>
-                <span className={styles.date}>
-                  {new Date(review.createdAt).toLocaleDateString()}
-                  {review.updatedAt &&
-                    review.updatedAt !== review.createdAt && (
-                      <span className={styles.edited}> (edited)</span>
-                    )}
-                </span>
-                {(review.userId === user?.id || isAdmin) && (
-                  <div className={styles.actions}>
-                    {review.userId === user?.id && (
-                      <button
-                        type="button"
-                        onClick={() => startEdit(review)}
-                        className={styles.editBtn}
-                        aria-label="Edit review"
-                      >
-                        <Pencil size={14} />
-                      </button>
-                    )}
-                    <button
-                      type="button"
-                      onClick={() => setDeleteId(review.id)}
-                      className={styles.deleteBtn}
-                      aria-label="Delete review"
-                    >
-                      <Trash2 size={14} />
-                    </button>
-                  </div>
-                )}
-              </div>
-              {editingId === review.id ? (
-                <div className={styles.editForm}>
-                  <div className={styles.stars}>
-                    {[1, 2, 3, 4, 5].map((star) => (
-                      <button
-                        key={star}
-                        type="button"
-                        onClick={() => setEditRating(star)}
-                        className={styles.starBtn}
-                        aria-label={`Rate ${star} star${star > 1 ? "s" : ""}`}
-                      >
-                        <Star
-                          size={16}
-                          fill={
-                            star <= editRating ? "var(--color-rating)" : "none"
-                          }
-                          stroke="var(--color-rating)"
-                        />
-                      </button>
-                    ))}
-                  </div>
-                  <textarea
-                    value={editComment}
-                    onChange={(e) => setEditComment(e.target.value)}
-                    rows={2}
-                    className={styles.textarea}
-                    maxLength={250}
-                  />
-                  <div className={styles.editActions}>
-                    <Button
-                      onClick={() => setEditingId(null)}
-                      variant="secondary"
-                    >
-                      Cancel
-                    </Button>
-                    <Button
-                      onClick={() => void handleUpdate(review.id)}
-                      loading={updateApi.loading}
-                    >
-                      Save
-                    </Button>
-                  </div>
-                </div>
-              ) : (
-                review.comment && (
-                  <p className={styles.comment}>{review.comment}</p>
-                )
-              )}
-              {review.replies && review.replies.length > 0 && (
-                <div className={styles.replies}>
-                  {review.replies.map((reply) => (
-                    <div key={reply.id} className={styles.reply}>
-                      <div className={styles.replyHeader}>
-                        <span className={styles.replyAuthor}>
-                          {reply.authorName}
-                        </span>
-                        <span className={styles.replyDate}>
-                          {new Date(reply.createdAt).toLocaleDateString()}
-                        </span>
-                        {isAdmin && (
-                          <div className={styles.actions}>
-                            <button
-                              type="button"
-                              onClick={() => startEditReply(reply)}
-                              className={styles.editBtn}
-                              aria-label="Edit reply"
-                            >
-                              <Pencil size={12} />
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => setDeleteReplyId(reply.id)}
-                              className={styles.deleteBtn}
-                              aria-label="Delete reply"
-                            >
-                              <Trash2 size={12} />
-                            </button>
-                          </div>
-                        )}
-                      </div>
-                      {editingReplyId === reply.id ? (
-                        <div className={styles.editForm}>
-                          <textarea
-                            value={editReplyMessage}
-                            onChange={(e) =>
-                              setEditReplyMessage(e.target.value)
-                            }
-                            rows={2}
-                            className={styles.textarea}
-                            maxLength={250}
-                          />
-                          <div className={styles.editActions}>
-                            <Button
-                              onClick={() => setEditingReplyId(null)}
-                              variant="secondary"
-                            >
-                              Cancel
-                            </Button>
-                            <Button
-                              onClick={() => void handleUpdateReply()}
-                              loading={updateReplyApi.loading}
-                            >
-                              Save
-                            </Button>
-                          </div>
-                        </div>
-                      ) : (
-                        <p className={styles.replyMessage}>{reply.message}</p>
-                      )}
-                    </div>
-                  ))}
-                </div>
-              )}
-              {isAdmin && (
-                <div className={styles.replyForm}>
-                  {replyingId === review.id ? (
-                    <>
-                      <textarea
-                        value={replyMessage}
-                        onChange={(e) => setReplyMessage(e.target.value)}
-                        placeholder="Reply to this review..."
-                        rows={2}
-                        className={styles.textarea}
-                        maxLength={250}
-                      />
-                      <div className={styles.editActions}>
-                        <Button
-                          onClick={() => {
-                            setReplyingId(null);
-                            setReplyMessage("");
-                          }}
-                          variant="secondary"
-                        >
-                          Cancel
-                        </Button>
-                        <Button
-                          onClick={() => void handleReply(review.id)}
-                          loading={replyApi.loading}
-                        >
-                          Reply
-                        </Button>
-                      </div>
-                    </>
-                  ) : (
-                    <button
-                      onClick={() => setReplyingId(review.id)}
-                      className={styles.replyBtn}
-                    >
-                      Reply
-                    </button>
-                  )}
-                </div>
-              )}
-            </div>
+            <ReviewItem
+              key={review.id}
+              review={review}
+              userId={user?.id}
+              isAdmin={isAdmin}
+              editing={editingId === review.id}
+              replying={replyingId === review.id}
+              editingReplyId={editingReplyId}
+              saving={updateApi.loading}
+              sendingReply={replyApi.loading}
+              savingReply={updateReplyApi.loading}
+              onEdit={() => setEditingId(review.id)}
+              onCancelEdit={() => setEditingId(null)}
+              onSave={(rating, comment) =>
+                void handleUpdate(review.id, rating, comment)
+              }
+              onDelete={() => setDeleteId(review.id)}
+              onStartReply={() => setReplyingId(review.id)}
+              onCancelReply={() => setReplyingId(null)}
+              onReply={(message) => void handleReply(review.id, message)}
+              onEditReply={setEditingReplyId}
+              onCancelReplyEdit={() => setEditingReplyId(null)}
+              onSaveReply={(replyId, message) =>
+                void handleUpdateReply(replyId, message)
+              }
+              onDeleteReply={setDeleteReplyId}
+            />
           ))}
           {totalReviewPages > 1 && (
             <Pagination
@@ -475,36 +257,20 @@ export default function ReviewSection({ productId }: Props) {
       ) : (
         <p className={styles.empty}>No reviews yet. Be the first!</p>
       )}
-      <Modal
+      <ConfirmDeleteModal
         isOpen={!!deleteId}
-        onClose={() => setDeleteId(null)}
         title="Delete Review"
-      >
-        <p>Are you sure you want to delete your review?</p>
-        <div className={styles.editActions}>
-          <Button onClick={() => setDeleteId(null)} variant="secondary">
-            Cancel
-          </Button>
-          <Button onClick={() => void handleDelete()} variant="danger">
-            Delete
-          </Button>
-        </div>
-      </Modal>
-      <Modal
+        message="Are you sure you want to delete your review?"
+        onClose={() => setDeleteId(null)}
+        onConfirm={() => void handleDelete()}
+      />
+      <ConfirmDeleteModal
         isOpen={!!deleteReplyId}
-        onClose={() => setDeleteReplyId(null)}
         title="Delete Reply"
-      >
-        <p>Are you sure you want to delete this reply?</p>
-        <div className={styles.editActions}>
-          <Button onClick={() => setDeleteReplyId(null)} variant="secondary">
-            Cancel
-          </Button>
-          <Button onClick={() => void handleDeleteReply()} variant="danger">
-            Delete
-          </Button>
-        </div>
-      </Modal>
+        message="Are you sure you want to delete this reply?"
+        onClose={() => setDeleteReplyId(null)}
+        onConfirm={() => void handleDeleteReply()}
+      />
     </div>
   );
 }
