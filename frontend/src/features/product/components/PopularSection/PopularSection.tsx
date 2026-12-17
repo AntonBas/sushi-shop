@@ -16,8 +16,8 @@ export default function PopularSection() {
     <section className={styles.section}>
       <h2 className={styles.title}>Popular Now</h2>
       <div className={styles.grid}>
-        {popular.map(p => (
-          <ProductCard key={p.id} product={p} />
+        {popular.map((p, index) => (
+          <ProductCard key={p.id} product={p} eager={index < 2} />
         ))}
       </div>
     </section>

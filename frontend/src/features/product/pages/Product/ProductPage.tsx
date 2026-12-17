@@ -1,3 +1,4 @@
+import { optimizedImage } from "@/utils/optimizedImage";
 import { useState, useEffect, useRef } from "react";
 import { useParams, Link } from "react-router-dom";
 import {
@@ -142,7 +143,10 @@ export default function ProductPage() {
           >
             <Zoom>
               <img
-                src={product.images[activeImage]?.url || "/placeholder.svg"}
+                src={optimizedImage(
+                  product.images[activeImage]?.url || "/placeholder.svg",
+                  1000,
+                )}
                 alt={product.name}
                 className={styles.mainImage}
               />
@@ -178,7 +182,7 @@ export default function ProductPage() {
                   className={`${styles.thumb} ${i === activeImage ? styles.activeThumb : ""}`}
                   aria-label={`View image ${i + 1}`}
                 >
-                  <img src={img.url} alt="" loading="lazy" />
+                  <img src={optimizedImage(img.url, 160)} alt="" loading="lazy" />
                 </button>
               ))}
             </div>

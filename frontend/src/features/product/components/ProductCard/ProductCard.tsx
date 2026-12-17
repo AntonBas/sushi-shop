@@ -3,17 +3,28 @@ import { Star } from "lucide-react";
 import { CATEGORY_DISPLAY } from "@/types/enums";
 import type { ProductListResponse } from '@/features/product/types/product';
 import { formatPrice } from "@/utils/formatPrice";
+import { imageSet, optimizedImage } from "@/utils/optimizedImage";
 import styles from "./ProductCard.module.css";
 
 interface Props {
   product: ProductListResponse;
+  eager?: boolean;
 }
 
-export default function ProductCard({ product }: Props) {
+export default function ProductCard({ product, eager = false }: Props) {
+  const image = product.mainImage || "/placeholder.svg";
+
   return (
     <Link to={`/products/${product.slug}`} className={styles.card}>
       <div className={styles.image}>
-        <img src={product.mainImage || "/placeholder.svg"} alt={product.name} loading="lazy" />
+        <img
+          src={optimizedImage(image, 480)}
+          srcSet={imageSet(image, [320, 480, 640])}
+          sizes="(max-width: 600px) 50vw, 300px"
+          alt={product.name}
+          loading={eager ? "eager" : "lazy"}
+          fetchPriority={eager ? "high" : undefined}
+        />
         {!product.available && (
           <span className={styles.badge}>Unavailable</span>
         )}

@@ -1,3 +1,4 @@
+import { optimizedImage } from "@/utils/optimizedImage";
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { Pencil, Trash2, ToggleLeft, ToggleRight, Search } from "lucide-react";
@@ -150,7 +151,7 @@ export default function AdminProductsPage() {
                     <td data-label="Image">
                       {product.mainImage ? (
                         <img
-                          src={product.mainImage}
+                          src={optimizedImage(product.mainImage, 160)}
                           alt={product.name}
                           className={styles.thumb}
                           loading="lazy"

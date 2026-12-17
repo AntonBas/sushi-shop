@@ -118,8 +118,8 @@ export default function MenuSection() {
       ) : (
         <>
           <div className={styles.grid}>
-            {products.map((p) => (
-              <ProductCard key={p.id} product={p} />
+            {products.map((p, index) => (
+              <ProductCard key={p.id} product={p} eager={index < 2} />
             ))}
           </div>
           {page < totalPages - 1 && (

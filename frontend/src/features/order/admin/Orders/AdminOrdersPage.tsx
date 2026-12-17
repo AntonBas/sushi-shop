@@ -1,3 +1,4 @@
+import { optimizedImage } from "@/utils/optimizedImage";
 import { Fragment, useState, useEffect, useRef } from "react";
 import { useAdminOrders } from "@/features/order/hooks/useAdminOrders";
 import { useOrderSocket } from "@/features/order/hooks/useOrderSocket";
@@ -274,7 +275,7 @@ export default function AdminOrdersPage() {
                                 >
                                   {item.mainImage && (
                                     <img
-                                      src={item.mainImage}
+                                      src={optimizedImage(item.mainImage, 160)}
                                       alt={item.productName}
                                       className={styles.itemImage}
                                       loading="lazy"

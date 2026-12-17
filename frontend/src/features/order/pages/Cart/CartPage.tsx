@@ -1,3 +1,4 @@
+import { optimizedImage } from "@/utils/optimizedImage";
 import { Link } from "react-router-dom";
 import { Trash2, ShoppingBag } from "lucide-react";
 import { useCart } from "@/context/useCart";
@@ -38,7 +39,7 @@ export default function CartPage() {
           <div key={item.productId} className={styles.item}>
             {item.mainImage && (
               <img
-                src={item.mainImage}
+                src={optimizedImage(item.mainImage, 160)}
                 alt={item.name}
                 className={styles.itemImage}
                 loading="lazy"

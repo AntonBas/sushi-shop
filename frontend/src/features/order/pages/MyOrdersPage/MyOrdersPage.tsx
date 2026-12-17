@@ -1,3 +1,4 @@
+import { optimizedImage } from "@/utils/optimizedImage";
 import { useState, useEffect, useRef, useCallback } from "react";
 import { useApi } from "@/hooks/common/useApi";
 import { useNotification } from "@/context/useNotification";
@@ -188,7 +189,7 @@ export default function MyOrdersPage() {
                         <div key={item.productId} className={styles.item}>
                           {item.mainImage && (
                             <img
-                              src={item.mainImage}
+                              src={optimizedImage(item.mainImage, 160)}
                               alt={item.productName}
                               className={styles.itemImage}
                               loading="lazy"
