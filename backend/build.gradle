@@ -75,6 +75,9 @@ dependencies {
 tasks.named('test') {
     useJUnitPlatform()
     systemProperty 'user.timezone', 'UTC'
+    inputs.files(fileTree('../frontend/src') { include '**/types/**' })
+            .withPropertyName('frontendTypes')
+            .withPathSensitivity(PathSensitivity.RELATIVE)
     finalizedBy jacocoTestReport
 }
 
