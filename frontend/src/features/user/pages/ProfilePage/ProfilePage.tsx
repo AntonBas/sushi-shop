@@ -6,7 +6,7 @@ import { useApi } from "@/hooks/common/useApi";
 import * as usersApi from "@/features/user/api/user";
 import Button from "@/components/UI/Button/Button";
 import Input from "@/components/UI/Input/Input";
-import type { UserResponse } from '@/features/user/types/user';
+import type { UserResponse } from "@/features/user/types/user";
 import styles from "./ProfilePage.module.css";
 
 type Tab = "profile" | "address" | "security";
@@ -156,9 +156,14 @@ export default function ProfilePage() {
         </Link>
       </div>
       {activeTab === "profile" && (
-        <form onSubmit={(e) => void handleUpdateProfile(e)} className={styles.form}>
+        <form
+          onSubmit={(e) => void handleUpdateProfile(e)}
+          className={styles.form}
+        >
           <div className={styles.fieldReadonly}>
-            <label htmlFor="profile-email" className={styles.label}>Email</label>
+            <label htmlFor="profile-email" className={styles.label}>
+              Email
+            </label>
             <input
               id="profile-email"
               value={user?.email || ""}
@@ -188,7 +193,10 @@ export default function ProfilePage() {
         </form>
       )}
       {activeTab === "address" && (
-        <form onSubmit={(e) => void handleUpdateAddress(e)} className={styles.form}>
+        <form
+          onSubmit={(e) => void handleUpdateAddress(e)}
+          className={styles.form}
+        >
           <Input
             label="City"
             name="city"
@@ -225,7 +233,12 @@ export default function ProfilePage() {
             Save Address
           </Button>
           {user?.address && (
-            <Button type="button" variant="secondary" onClick={() => void handleClearAddress()} disabled={updateApi.loading}>
+            <Button
+              type="button"
+              variant="secondary"
+              onClick={() => void handleClearAddress()}
+              disabled={updateApi.loading}
+            >
               Remove Address
             </Button>
           )}
@@ -235,7 +248,10 @@ export default function ProfilePage() {
         <>
           <h2 className={styles.sectionTitle}>Change Password</h2>
           {user?.hasPassword ? (
-            <form onSubmit={(e) => void handleChangePassword(e)} className={styles.form}>
+            <form
+              onSubmit={(e) => void handleChangePassword(e)}
+              className={styles.form}
+            >
               <Input
                 label="Current Password"
                 name="currentPassword"
@@ -270,15 +286,20 @@ export default function ProfilePage() {
           ) : (
             <p className={styles.pendingNotice}>
               This account signs in with Google and has no password yet.{" "}
-              <Link to="/forgot-password">Set a password</Link> to also sign in with email.
+              <Link to="/forgot-password">Set a password</Link> to also sign in
+              with email.
             </p>
           )}
 
           <h2 className={styles.sectionTitle}>Change Email</h2>
-          <form onSubmit={(e) => void handleRequestEmailChange(e)} className={styles.form}>
+          <form
+            onSubmit={(e) => void handleRequestEmailChange(e)}
+            className={styles.form}
+          >
             {user?.pendingEmail && (
               <p className={styles.pendingNotice}>
-                Confirmation pending for <strong>{user.pendingEmail}</strong>. Check your inbox to complete the change.
+                Confirmation pending for <strong>{user.pendingEmail}</strong>.
+                Check your inbox to complete the change.
               </p>
             )}
             <Input
@@ -304,7 +325,9 @@ export default function ProfilePage() {
             <Button
               type="submit"
               loading={emailApi.loading}
-              disabled={!newEmail || (user?.hasPassword === true && !emailPassword)}
+              disabled={
+                !newEmail || (user?.hasPassword === true && !emailPassword)
+              }
             >
               Send Confirmation Link
             </Button>

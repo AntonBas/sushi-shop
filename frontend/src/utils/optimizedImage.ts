@@ -15,6 +15,8 @@ export function optimizedImage(url: string, width: number): string {
 
 export function imageSet(url: string, widths: number[]): string | undefined {
   return isCloudinary(url)
-    ? widths.map((width) => `${optimizedImage(url, width)} ${width}w`).join(", ")
+    ? widths
+        .map((width) => `${optimizedImage(url, width)} ${width}w`)
+        .join(", ")
     : undefined;
 }

@@ -22,10 +22,19 @@ export function CartProvider({ children }: { children: ReactNode }) {
       const updated = existing
         ? prev.map((i) =>
             i.productId === item.productId
-              ? { ...i, quantity: Math.min(MAX_CART_QUANTITY, i.quantity + item.quantity) }
+              ? {
+                  ...i,
+                  quantity: Math.min(
+                    MAX_CART_QUANTITY,
+                    i.quantity + item.quantity,
+                  ),
+                }
               : i,
           )
-        : [...prev, { ...item, quantity: Math.min(MAX_CART_QUANTITY, item.quantity) }];
+        : [
+            ...prev,
+            { ...item, quantity: Math.min(MAX_CART_QUANTITY, item.quantity) },
+          ];
       localStorage.setItem("cart", JSON.stringify(updated));
       return updated;
     });
@@ -47,7 +56,9 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const updatePrices = useCallback((prices: Record<number, number>) => {
     setItems((prev) => {
       const updated = prev.map((i) =>
-        prices[i.productId] !== undefined ? { ...i, price: prices[i.productId] } : i,
+        prices[i.productId] !== undefined
+          ? { ...i, price: prices[i.productId] }
+          : i,
       );
       localStorage.setItem("cart", JSON.stringify(updated));
       return updated;
@@ -59,7 +70,15 @@ export function CartProvider({ children }: { children: ReactNode }) {
 
   return (
     <CartContext.Provider
-      value={{ items, addItem, removeItem, clearCart, updatePrices, total, count }}
+      value={{
+        items,
+        addItem,
+        removeItem,
+        clearCart,
+        updatePrices,
+        total,
+        count,
+      }}
     >
       {children}
     </CartContext.Provider>

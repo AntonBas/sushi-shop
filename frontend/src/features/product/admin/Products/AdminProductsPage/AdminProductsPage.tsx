@@ -12,7 +12,11 @@ import Loading from "@/components/UI/Loading/Loading";
 import Pagination from "@/components/UI/Pagination/Pagination";
 import Modal from "@/components/UI/Modal/Modal";
 import { CATEGORIES, CATEGORY_DISPLAY } from "@/types/enums";
-import { pickAllowed, useDebouncedParamInput, useListSearchParams } from "@/hooks/common/useListSearchParams";
+import {
+  pickAllowed,
+  useDebouncedParamInput,
+  useListSearchParams,
+} from "@/hooks/common/useListSearchParams";
 import { useReturnToState } from "@/hooks/common/useReturnTo";
 import styles from "./AdminProductsPage.module.css";
 
@@ -20,13 +24,16 @@ export default function AdminProductsPage() {
   const { products, totalPages, loading, loadProducts } = useProducts();
   const { showNotification } = useNotification();
   const navigate = useNavigate();
-  const { page, getParam, updateParams, setPage, keepPageInRange } = useListSearchParams();
+  const { page, getParam, updateParams, setPage, keepPageInRange } =
+    useListSearchParams();
   const debouncedSearch = getParam("search");
   const categoryFilter = pickAllowed(getParam("category"), CATEGORIES);
   const availableParam = getParam("available");
-  const availableFilter: boolean | "" = availableParam === "true" ? true : availableParam === "false" ? false : "";
-  const [search, handleSearchChange] = useDebouncedParamInput(debouncedSearch, (value) =>
-    updateParams({ search: value }, { replace: true }),
+  const availableFilter: boolean | "" =
+    availableParam === "true" ? true : availableParam === "false" ? false : "";
+  const [search, handleSearchChange] = useDebouncedParamInput(
+    debouncedSearch,
+    (value) => updateParams({ search: value }, { replace: true }),
   );
   const returnToState = useReturnToState();
   const [deleteId, setDeleteId] = useState<number | null>(null);
@@ -52,7 +59,10 @@ export default function AdminProductsPage() {
         available: availableFilter === "" ? undefined : availableFilter,
       });
     } catch (err: unknown) {
-      showNotification(getErrorMessage(err, "Failed to delete product"), "error");
+      showNotification(
+        getErrorMessage(err, "Failed to delete product"),
+        "error",
+      );
     }
   };
 
@@ -66,7 +76,10 @@ export default function AdminProductsPage() {
         available: availableFilter === "" ? undefined : availableFilter,
       });
     } catch (err: unknown) {
-      showNotification(getErrorMessage(err, "Failed to update product"), "error");
+      showNotification(
+        getErrorMessage(err, "Failed to update product"),
+        "error",
+      );
     }
   };
 
@@ -74,13 +87,18 @@ export default function AdminProductsPage() {
     keepPageInRange(totalPages);
   }, [totalPages, keepPageInRange]);
 
-  if (loading && products.length === 0) return <Loading text="Loading products..." />;
+  if (loading && products.length === 0)
+    return <Loading text="Loading products..." />;
 
   return (
     <div className={styles.page}>
       <div className={styles.header}>
         <h1>Products</h1>
-        <Button onClick={() => void navigate("/admin/products/new", { state: returnToState })}>
+        <Button
+          onClick={() =>
+            void navigate("/admin/products/new", { state: returnToState })
+          }
+        >
           Add Product
         </Button>
       </div>
@@ -125,7 +143,11 @@ export default function AdminProductsPage() {
         <div className={styles.empty}>
           <h3>No products found</h3>
           <p>Get started by creating your first product</p>
-          <Button onClick={() => void navigate("/admin/products/new", { state: returnToState })}>
+          <Button
+            onClick={() =>
+              void navigate("/admin/products/new", { state: returnToState })
+            }
+          >
             Add Product
           </Button>
         </div>
@@ -160,7 +182,9 @@ export default function AdminProductsPage() {
                         <div className={styles.noImage}>—</div>
                       )}
                     </td>
-                    <td data-label="Name" className={styles.name}>{product.name}</td>
+                    <td data-label="Name" className={styles.name}>
+                      {product.name}
+                    </td>
                     <td data-label="Category">
                       <span className={styles.badge}>
                         {CATEGORY_DISPLAY[product.category]}
@@ -171,7 +195,9 @@ export default function AdminProductsPage() {
                         ? `${product.weight}${product.category === "DRINK" ? "ml" : "g"}`
                         : "—"}
                     </td>
-                    <td data-label="Pieces">{product.pieces ? `${product.pieces} pcs` : "—"}</td>
+                    <td data-label="Pieces">
+                      {product.pieces ? `${product.pieces} pcs` : "—"}
+                    </td>
                     <td data-label="Price">{formatPrice(product.price)}₴</td>
                     <td data-label="Status">
                       <button
@@ -192,7 +218,10 @@ export default function AdminProductsPage() {
                         <button
                           type="button"
                           onClick={() =>
-                            void navigate(`/admin/products/${product.id}/edit`, { state: returnToState })
+                            void navigate(
+                              `/admin/products/${product.id}/edit`,
+                              { state: returnToState },
+                            )
                           }
                           className={styles.editBtn}
                           aria-label={`Edit ${product.name}`}

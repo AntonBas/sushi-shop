@@ -47,7 +47,9 @@ export default function CartPage() {
             )}
             <div className={styles.itemInfo}>
               <h3>{item.name}</h3>
-              <span className={styles.itemPrice}>{formatPrice(item.price)}₴</span>
+              <span className={styles.itemPrice}>
+                {formatPrice(item.price)}₴
+              </span>
             </div>
             <div className={styles.itemActions}>
               <span className={styles.quantity}>× {item.quantity}</span>

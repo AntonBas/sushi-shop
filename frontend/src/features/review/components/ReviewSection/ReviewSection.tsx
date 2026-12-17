@@ -8,7 +8,11 @@ import { getErrorMessage } from "@/api/errorMessage";
 import Button from "@/components/UI/Button/Button";
 import Pagination from "@/components/UI/Pagination/Pagination";
 import Modal from "@/components/UI/Modal/Modal";
-import type { ReviewResponse, ReviewReplyResponse, ReviewStatusResponse } from '@/features/review/types/review';
+import type {
+  ReviewResponse,
+  ReviewReplyResponse,
+  ReviewStatusResponse,
+} from "@/features/review/types/review";
 import styles from "./ReviewSection.module.css";
 
 interface Props {
@@ -38,28 +42,37 @@ export default function ReviewSection({ productId }: Props) {
   const [editReplyMessage, setEditReplyMessage] = useState("");
   const [deleteId, setDeleteId] = useState<number | null>(null);
   const [deleteReplyId, setDeleteReplyId] = useState<number | null>(null);
-  const [reviewStatus, setReviewStatus] = useState<ReviewStatusResponse | null>(null);
+  const [reviewStatus, setReviewStatus] = useState<ReviewStatusResponse | null>(
+    null,
+  );
 
-  const loadReviews = useCallback((page: number) => {
-    const fetchPage = (target: number) => {
-      reviewsApi.getReviews(productId, target, 5, reviewSort)
-        .then((res) => {
-          const lastPage = res.page.totalPages - 1;
-          if (res.content.length === 0 && target > 0 && lastPage >= 0) {
-            fetchPage(Math.min(target - 1, lastPage));
-            return;
-          }
-          setReviewPage(target);
-          setReviews(res.content);
-          setTotalReviewPages(res.page.totalPages);
-          setTotalReviews(res.page.totalElements);
-        })
-        .catch((err: unknown) => {
-          showNotification(getErrorMessage(err, "Failed to load reviews"), "error");
-        });
-    };
-    fetchPage(page);
-  }, [productId, reviewSort, showNotification]);
+  const loadReviews = useCallback(
+    (page: number) => {
+      const fetchPage = (target: number) => {
+        reviewsApi
+          .getReviews(productId, target, 5, reviewSort)
+          .then((res) => {
+            const lastPage = res.page.totalPages - 1;
+            if (res.content.length === 0 && target > 0 && lastPage >= 0) {
+              fetchPage(Math.min(target - 1, lastPage));
+              return;
+            }
+            setReviewPage(target);
+            setReviews(res.content);
+            setTotalReviewPages(res.page.totalPages);
+            setTotalReviews(res.page.totalElements);
+          })
+          .catch((err: unknown) => {
+            showNotification(
+              getErrorMessage(err, "Failed to load reviews"),
+              "error",
+            );
+          });
+      };
+      fetchPage(page);
+    },
+    [productId, reviewSort, showNotification],
+  );
 
   useEffect(() => {
     loadReviews(0);
@@ -67,7 +80,8 @@ export default function ReviewSection({ productId }: Props) {
 
   const loadReviewStatus = useCallback(() => {
     if (!user) return;
-    reviewsApi.getMyReviewStatus(productId)
+    reviewsApi
+      .getMyReviewStatus(productId)
       .then(setReviewStatus)
       .catch(() => setReviewStatus(null));
   }, [productId, user]);
@@ -203,41 +217,49 @@ export default function ReviewSection({ productId }: Props) {
       {user && reviewStatus?.reviewed && (
         <p className={styles.empty}>You have already reviewed this product.</p>
       )}
-      {user && reviewStatus && !reviewStatus.reviewed && !reviewStatus.purchased && (
-        <p className={styles.empty}>Only customers who received this product can leave a review.</p>
-      )}
-      {user && reviewStatus && !reviewStatus.reviewed && reviewStatus.purchased && (
-        <form onSubmit={(e) => void handleSubmit(e)} className={styles.form}>
-          <div className={styles.stars}>
-            {[1, 2, 3, 4, 5].map((star) => (
-              <button
-                key={star}
-                type="button"
-                onClick={() => setNewRating(star)}
-                className={styles.starBtn}
-                aria-label={`Rate ${star} star${star > 1 ? "s" : ""}`}
-              >
-                <Star
-                  size={20}
-                  fill={star <= newRating ? "var(--color-rating)" : "none"}
-                  stroke="var(--color-rating)"
-                />
-              </button>
-            ))}
-          </div>
-          <textarea
-            value={newComment}
-            onChange={(e) => setNewComment(e.target.value)}
-            placeholder="Share your thoughts... (optional)"
-            rows={3}
-            className={styles.textarea}
-            maxLength={250}
-          />
-          <Button type="submit" loading={createApi.loading}>
-            Submit Review
-          </Button>
-        </form>
-      )}
+      {user &&
+        reviewStatus &&
+        !reviewStatus.reviewed &&
+        !reviewStatus.purchased && (
+          <p className={styles.empty}>
+            Only customers who received this product can leave a review.
+          </p>
+        )}
+      {user &&
+        reviewStatus &&
+        !reviewStatus.reviewed &&
+        reviewStatus.purchased && (
+          <form onSubmit={(e) => void handleSubmit(e)} className={styles.form}>
+            <div className={styles.stars}>
+              {[1, 2, 3, 4, 5].map((star) => (
+                <button
+                  key={star}
+                  type="button"
+                  onClick={() => setNewRating(star)}
+                  className={styles.starBtn}
+                  aria-label={`Rate ${star} star${star > 1 ? "s" : ""}`}
+                >
+                  <Star
+                    size={20}
+                    fill={star <= newRating ? "var(--color-rating)" : "none"}
+                    stroke="var(--color-rating)"
+                  />
+                </button>
+              ))}
+            </div>
+            <textarea
+              value={newComment}
+              onChange={(e) => setNewComment(e.target.value)}
+              placeholder="Share your thoughts... (optional)"
+              rows={3}
+              className={styles.textarea}
+              maxLength={250}
+            />
+            <Button type="submit" loading={createApi.loading}>
+              Submit Review
+            </Button>
+          </form>
+        )}
       {reviews.length > 0 ? (
         <div className={styles.list}>
           {reviews.map((review) => (
@@ -297,7 +319,9 @@ export default function ReviewSection({ productId }: Props) {
                       >
                         <Star
                           size={16}
-                          fill={star <= editRating ? "var(--color-rating)" : "none"}
+                          fill={
+                            star <= editRating ? "var(--color-rating)" : "none"
+                          }
                           stroke="var(--color-rating)"
                         />
                       </button>

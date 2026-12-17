@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
 import { Star } from "lucide-react";
 import { CATEGORY_DISPLAY } from "@/types/enums";
-import type { ProductListResponse } from '@/features/product/types/product';
+import type { ProductListResponse } from "@/features/product/types/product";
 import { formatPrice } from "@/utils/formatPrice";
 import { imageSet, optimizedImage } from "@/utils/optimizedImage";
 import styles from "./ProductCard.module.css";
@@ -48,8 +48,12 @@ export default function ProductCard({ product, eager = false }: Props) {
         <div className={styles.priceRow}>
           {product.discountedPrice ? (
             <>
-              <span className={styles.oldPrice}>{formatPrice(product.price)}₴</span>
-              <span className={styles.price}>{formatPrice(product.discountedPrice)}₴</span>
+              <span className={styles.oldPrice}>
+                {formatPrice(product.price)}₴
+              </span>
+              <span className={styles.price}>
+                {formatPrice(product.discountedPrice)}₴
+              </span>
             </>
           ) : (
             <span className={styles.price}>{formatPrice(product.price)}₴</span>

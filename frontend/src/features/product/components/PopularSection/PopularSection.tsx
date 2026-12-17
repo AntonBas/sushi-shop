@@ -1,16 +1,16 @@
-import { useEffect } from 'react'
-import { useProducts } from '@/features/product/hooks/useProducts'
-import ProductCard from '@/features/product/components/ProductCard/ProductCard'
-import styles from './PopularSection.module.css'
+import { useEffect } from "react";
+import { useProducts } from "@/features/product/hooks/useProducts";
+import ProductCard from "@/features/product/components/ProductCard/ProductCard";
+import styles from "./PopularSection.module.css";
 
 export default function PopularSection() {
-  const { popular, loadPopular } = useProducts()
+  const { popular, loadPopular } = useProducts();
 
   useEffect(() => {
-    void loadPopular()
-  }, [loadPopular])
+    void loadPopular();
+  }, [loadPopular]);
 
-  if (popular.length === 0) return null
+  if (popular.length === 0) return null;
 
   return (
     <section className={styles.section}>
@@ -21,5 +21,5 @@ export default function PopularSection() {
         ))}
       </div>
     </section>
-  )
+  );
 }

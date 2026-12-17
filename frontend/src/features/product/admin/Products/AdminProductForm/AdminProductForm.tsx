@@ -8,8 +8,8 @@ import { getErrorMessage } from "@/api/errorMessage";
 import Button from "@/components/UI/Button/Button";
 import Input from "@/components/UI/Input/Input";
 import Loading from "@/components/UI/Loading/Loading";
-import { type ProductImageResponse } from '@/features/product/types/product'
-import { CATEGORY_DISPLAY, type Category } from '@/types/enums';
+import { type ProductImageResponse } from "@/features/product/types/product";
+import { CATEGORY_DISPLAY, type Category } from "@/types/enums";
 import {
   DndContext,
   closestCenter,
@@ -108,7 +108,9 @@ export default function AdminProductForm() {
 
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
-    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
+    useSensor(KeyboardSensor, {
+      coordinateGetter: sortableKeyboardCoordinates,
+    }),
   );
 
   useEffect(() => {
@@ -128,20 +130,31 @@ export default function AdminProductForm() {
     setExistingImages(product.images);
   }
 
-  useEffect(() => () => previewUrlsRef.current.forEach((url) => URL.revokeObjectURL(url)), []);
+  useEffect(
+    () => () =>
+      previewUrlsRef.current.forEach((url) => URL.revokeObjectURL(url)),
+    [],
+  );
 
   const handleImageAdd = (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = e.target.files;
     if (!files) return;
     const selected = Array.from(files);
     e.target.value = "";
-    const withinSize = selected.filter((file) => file.size <= MAX_IMAGE_SIZE_BYTES);
+    const withinSize = selected.filter(
+      (file) => file.size <= MAX_IMAGE_SIZE_BYTES,
+    );
     if (withinSize.length < selected.length) {
       showNotification("Images larger than 5 MB were skipped", "warning");
     }
-    const slotsLeft = isEdit ? withinSize.length : MAX_NEW_IMAGES - images.length;
+    const slotsLeft = isEdit
+      ? withinSize.length
+      : MAX_NEW_IMAGES - images.length;
     if (withinSize.length > slotsLeft) {
-      showNotification(`You can add up to ${MAX_NEW_IMAGES} images when creating a product`, "warning");
+      showNotification(
+        `You can add up to ${MAX_NEW_IMAGES} images when creating a product`,
+        "warning",
+      );
     }
     const added = withinSize
       .slice(0, Math.max(0, slotsLeft))
@@ -269,7 +282,10 @@ export default function AdminProductForm() {
                   ))}
                   {images.map((image, index) => (
                     <div key={image.previewUrl} className={styles.imageItem}>
-                      <img src={image.previewUrl} alt={`New upload ${index + 1}`} />
+                      <img
+                        src={image.previewUrl}
+                        alt={`New upload ${index + 1}`}
+                      />
                       <button
                         type="button"
                         onClick={() => handleRemoveNewImage(index)}
@@ -309,7 +325,9 @@ export default function AdminProductForm() {
               placeholder="Product name"
             />
             <div className={styles.fieldGroup}>
-              <label htmlFor="product-description" className={styles.label}>Description</label>
+              <label htmlFor="product-description" className={styles.label}>
+                Description
+              </label>
               <textarea
                 id="product-description"
                 name="description"
@@ -345,7 +363,9 @@ export default function AdminProductForm() {
               type="number"
             />
             <div className={styles.fieldGroup}>
-              <label htmlFor="product-category" className={styles.label}>Category</label>
+              <label htmlFor="product-category" className={styles.label}>
+                Category
+              </label>
               <select
                 id="product-category"
                 name="category"

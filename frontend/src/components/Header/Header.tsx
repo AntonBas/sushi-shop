@@ -89,7 +89,11 @@ export default function Header() {
             type="button"
             onClick={toggleTheme}
             className={styles.iconBtn}
-            aria-label={theme === "light" ? "Switch to dark theme" : "Switch to light theme"}
+            aria-label={
+              theme === "light"
+                ? "Switch to dark theme"
+                : "Switch to light theme"
+            }
           >
             {theme === "light" ? <Moon size={18} /> : <Sun size={18} />}
           </button>
@@ -116,7 +120,11 @@ export default function Header() {
                     <span>{user?.email}</span>
                   </div>
                   <hr />
-                  <Link to="/profile" onClick={() => setIsDropdownOpen(false)} role="menuitem">
+                  <Link
+                    to="/profile"
+                    onClick={() => setIsDropdownOpen(false)}
+                    role="menuitem"
+                  >
                     <User size={14} /> My Profile
                   </Link>
                   <Link
@@ -186,7 +194,9 @@ export default function Header() {
                   {isCourier ? "Orders" : "Admin Panel"}
                 </Link>
               )}
-              <button type="button" onClick={handleLogout}>Logout</button>
+              <button type="button" onClick={handleLogout}>
+                Logout
+              </button>
             </>
           ) : (
             <Link to="/login" onClick={() => setIsMobileOpen(false)}>

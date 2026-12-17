@@ -113,7 +113,7 @@
   border-radius: 12px;
   padding: 8px;
   min-width: 200px;
-  box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
   animation: fadeIn 0.15s ease;
 }
 
@@ -222,14 +222,30 @@
 }
 
 @keyframes fadeIn {
-  from { opacity: 0; transform: translateY(-4px); }
-  to { opacity: 1; transform: translateY(0); }
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 @media (max-width: 768px) {
-  .link { display: none; }
-  .iconBtn { display: none; }
-  .loginBtn { display: none; }
-  .dropdown { display: none; }
-  .mobileBtn { display: block; }
+  .link {
+    display: none;
+  }
+  .iconBtn {
+    display: none;
+  }
+  .loginBtn {
+    display: none;
+  }
+  .dropdown {
+    display: none;
+  }
+  .mobileBtn {
+    display: block;
+  }
 }

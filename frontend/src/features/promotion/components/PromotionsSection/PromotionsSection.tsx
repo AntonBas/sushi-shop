@@ -16,8 +16,7 @@ export default function PromotionsSection() {
       <div className={styles.list}>
         {promotions.map((promo) => {
           const daysLeft = Math.ceil(
-            (new Date(promo.endDate).getTime() - now) /
-              (1000 * 60 * 60 * 24),
+            (new Date(promo.endDate).getTime() - now) / (1000 * 60 * 60 * 24),
           );
 
           return (

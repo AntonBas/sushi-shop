@@ -7,13 +7,17 @@ import * as ordersApi from "@/features/order/api/orders";
 import { getErrorMessage } from "@/api/errorMessage";
 import { formatPrice } from "@/utils/formatPrice";
 import { getStatusFlow } from "@/features/order/utils/orderStatusFlow";
-import { pickAllowed, useDebouncedParamInput, useListSearchParams } from "@/hooks/common/useListSearchParams";
+import {
+  pickAllowed,
+  useDebouncedParamInput,
+  useListSearchParams,
+} from "@/hooks/common/useListSearchParams";
 import Loading from "@/components/UI/Loading/Loading";
 import Pagination from "@/components/UI/Pagination/Pagination";
 import Button from "@/components/UI/Button/Button";
 import Modal from "@/components/UI/Modal/Modal";
 import { Search } from "lucide-react";
-import type { OrderStatus } from '@/types/enums';
+import type { OrderStatus } from "@/types/enums";
 import {
   DELIVERY_METHODS,
   ORDER_STATUS_COLORS,
@@ -30,22 +34,36 @@ export default function AdminOrdersPage() {
   const { orders, totalPages, loading, loadOrders } = useAdminOrders();
   const { showNotification } = useNotification();
   const [cancelOrderId, setCancelOrderId] = useState<number | null>(null);
-  const { page, getParam, updateParams, setPage, keepPageInRange } = useListSearchParams();
+  const { page, getParam, updateParams, setPage, keepPageInRange } =
+    useListSearchParams();
   const statusFilter = pickAllowed(getParam("status"), ORDER_STATUSES);
   const deliveryFilter = pickAllowed(getParam("delivery"), DELIVERY_METHODS);
   const paymentFilter = pickAllowed(getParam("payment"), PAYMENT_METHODS);
   const debouncedSearch = getParam("search");
-  const [search, handleSearchChange] = useDebouncedParamInput(debouncedSearch, (value) =>
-    updateParams({ search: value }, { replace: true }),
+  const [search, handleSearchChange] = useDebouncedParamInput(
+    debouncedSearch,
+    (value) => updateParams({ search: value }, { replace: true }),
   );
   const [expandedId, setExpandedId] = useState<number | null>(null);
 
   const toggleExpanded = (id: number) =>
     setExpandedId((current) => (current === id ? null : id));
-  const filtersRef = useRef({ page, statusFilter, deliveryFilter, paymentFilter, search: debouncedSearch });
+  const filtersRef = useRef({
+    page,
+    statusFilter,
+    deliveryFilter,
+    paymentFilter,
+    search: debouncedSearch,
+  });
 
   useEffect(() => {
-    filtersRef.current = { page, statusFilter, deliveryFilter, paymentFilter, search: debouncedSearch };
+    filtersRef.current = {
+      page,
+      statusFilter,
+      deliveryFilter,
+      paymentFilter,
+      search: debouncedSearch,
+    };
   }, [page, statusFilter, deliveryFilter, paymentFilter, debouncedSearch]);
 
   useEffect(() => {
@@ -55,7 +73,14 @@ export default function AdminOrdersPage() {
       paymentMethod: paymentFilter || undefined,
       search: debouncedSearch || undefined,
     });
-  }, [page, statusFilter, deliveryFilter, paymentFilter, debouncedSearch, loadOrders]);
+  }, [
+    page,
+    statusFilter,
+    deliveryFilter,
+    paymentFilter,
+    debouncedSearch,
+    loadOrders,
+  ]);
 
   useOrderSocket((client: Client) => {
     client.subscribe("/topic/orders/new", () => {
@@ -86,7 +111,10 @@ export default function AdminOrdersPage() {
         search: debouncedSearch || undefined,
       });
     } catch (err: unknown) {
-      showNotification(getErrorMessage(err, "Failed to update status"), "error");
+      showNotification(
+        getErrorMessage(err, "Failed to update status"),
+        "error",
+      );
     }
   };
 
@@ -101,7 +129,8 @@ export default function AdminOrdersPage() {
     keepPageInRange(totalPages);
   }, [totalPages, keepPageInRange]);
 
-  if (loading && orders.length === 0) return <Loading text="Loading orders..." />;
+  if (loading && orders.length === 0)
+    return <Loading text="Loading orders..." />;
 
   return (
     <div className={styles.page}>
@@ -206,9 +235,12 @@ export default function AdminOrdersPage() {
                       <td data-label="Payment">
                         {PAYMENT_STATUS_LABELS[order.paymentStatus] ||
                           order.paymentStatus}
-                        {order.refundStatus && ` · ${REFUND_STATUS_LABELS[order.refundStatus]}`}
+                        {order.refundStatus &&
+                          ` · ${REFUND_STATUS_LABELS[order.refundStatus]}`}
                       </td>
-                      <td data-label="Total">{formatPrice(order.totalAmount)}₴</td>
+                      <td data-label="Total">
+                        {formatPrice(order.totalAmount)}₴
+                      </td>
                       <td data-label="Status">
                         <span
                           className={styles.statusBadge}
@@ -244,7 +276,10 @@ export default function AdminOrdersPage() {
                       </td>
                     </tr>
                     {expandedId === order.id && (
-                      <tr id={`order-details-${order.id}`} className={styles.expandedRow}>
+                      <tr
+                        id={`order-details-${order.id}`}
+                        className={styles.expandedRow}
+                      >
                         <td colSpan={7}>
                           <div className={styles.expandedContent}>
                             <div className={styles.detailRow}>
@@ -284,7 +319,12 @@ export default function AdminOrdersPage() {
                                   <span>
                                     {item.productName} × {item.quantity}
                                   </span>
-                                  <span>{formatPrice(item.unitPrice * item.quantity)}₴</span>
+                                  <span>
+                                    {formatPrice(
+                                      item.unitPrice * item.quantity,
+                                    )}
+                                    ₴
+                                  </span>
                                 </div>
                               ))}
                             </div>

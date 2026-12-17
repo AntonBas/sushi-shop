@@ -31,12 +31,17 @@
   margin-bottom: 16px;
 }
 
-.resendMessageSuccess, .resendMessageError {
+.resendMessageSuccess,
+.resendMessageError {
   font-size: 13px;
   margin: 0 0 8px;
 }
-.resendMessageSuccess { color: var(--color-success); }
-.resendMessageError { color: var(--color-error); }
+.resendMessageSuccess {
+  color: var(--color-success);
+}
+.resendMessageError {
+  color: var(--color-error);
+}
 
 .forgot {
   text-align: right;
@@ -48,7 +53,9 @@
   text-decoration: none;
 }
 
-.forgot a:hover { text-decoration: underline; }
+.forgot a:hover {
+  text-decoration: underline;
+}
 
 .divider {
   text-align: center;
@@ -59,7 +66,7 @@
 
 .divider::before,
 .divider::after {
-  content: '';
+  content: "";
   position: absolute;
   top: 50%;
   width: 40%;
@@ -67,8 +74,12 @@
   background: var(--color-border);
 }
 
-.divider::before { left: 0; }
-.divider::after { right: 0; }
+.divider::before {
+  left: 0;
+}
+.divider::after {
+  right: 0;
+}
 
 .googleBtn {
   width: 100%;
@@ -86,4 +97,6 @@
   text-decoration: none;
 }
 
-.link a:hover { text-decoration: underline; }
+.link a:hover {
+  text-decoration: underline;
+}

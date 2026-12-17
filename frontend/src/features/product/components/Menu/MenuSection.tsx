@@ -1,8 +1,12 @@
 import { useState, useEffect } from "react";
 import { useProducts } from "@/features/product/hooks/useProducts";
-import { pickAllowed, useDebouncedParamInput, useListSearchParams } from "@/hooks/common/useListSearchParams";
+import {
+  pickAllowed,
+  useDebouncedParamInput,
+  useListSearchParams,
+} from "@/hooks/common/useListSearchParams";
 import { CATEGORIES, CATEGORY_DISPLAY } from "@/types/enums";
-import type { Category } from '@/types/enums';
+import type { Category } from "@/types/enums";
 import ProductCard from "@/features/product/components/ProductCard/ProductCard";
 import Pagination from "@/components/UI/Pagination/Pagination";
 import Loading from "@/components/UI/Loading/Loading";
@@ -24,8 +28,9 @@ export default function MenuSection() {
   const urlSearch = getParam("search");
   const activeCategory = pickAllowed(getParam("category"), CATEGORIES);
   const sort = pickAllowed(getParam("sort"), SORT_VALUES);
-  const [search, handleSearchChange] = useDebouncedParamInput(urlSearch, (value) =>
-    updateParams({ search: value }, { replace: true }),
+  const [search, handleSearchChange] = useDebouncedParamInput(
+    urlSearch,
+    (value) => updateParams({ search: value }, { replace: true }),
   );
 
   const filtersKey = `${urlSearch}|${activeCategory}|${sort}`;
@@ -44,7 +49,8 @@ export default function MenuSection() {
     });
   }, [loadMoreProducts, urlSearch, activeCategory, sort]);
 
-  const handleCategoryChange = (cat: Category | "") => updateParams({ category: cat });
+  const handleCategoryChange = (cat: Category | "") =>
+    updateParams({ category: cat });
 
   const handleSortChange = (value: string) => updateParams({ sort: value });
 

@@ -7,7 +7,9 @@
   transition: transform 0.2s;
 }
 
-.card:hover { transform: translateY(-4px); }
+.card:hover {
+  transform: translateY(-4px);
+}
 
 .image {
   position: relative;
@@ -36,7 +38,9 @@
   font-size: 12px;
 }
 
-.info { padding: 12px; }
+.info {
+  padding: 12px;
+}
 
 .info h3 {
   font-size: 16px;

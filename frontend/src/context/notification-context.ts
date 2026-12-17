@@ -12,8 +12,13 @@ export interface NotificationItem {
 
 export interface NotificationContextType {
   notifications: NotificationItem[];
-  showNotification: (message: string, type?: NotificationType, duration?: number) => string;
+  showNotification: (
+    message: string,
+    type?: NotificationType,
+    duration?: number,
+  ) => string;
   hideNotification: (id: string) => void;
 }
 
-export const NotificationContext = createContext<NotificationContextType | null>(null);
+export const NotificationContext =
+  createContext<NotificationContextType | null>(null);

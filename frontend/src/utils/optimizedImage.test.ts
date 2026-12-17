@@ -16,6 +16,8 @@ describe("optimizedImage", () => {
   });
 
   it("lists every width for the browser to choose from", () => {
-    expect(imageSet(stored, [320, 640])).toContain("w_640/v1/products/a.png 640w");
+    expect(imageSet(stored, [320, 640])).toContain(
+      "w_640/v1/products/a.png 640w",
+    );
   });
 });
