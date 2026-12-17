@@ -21,22 +21,43 @@
   gap: 12px;
 }
 
-.success { border-color: var(--color-success); }
-.error { border-color: var(--color-error); }
+.success {
+  border-color: var(--color-success);
+}
+.error {
+  border-color: var(--color-error);
+}
 
-.icon { margin-bottom: 8px; }
-.success .icon { color: var(--color-success); }
-.error .icon { color: var(--color-error); }
+.icon {
+  margin-bottom: 8px;
+}
+.success .icon {
+  color: var(--color-success);
+}
+.error .icon {
+  color: var(--color-error);
+}
 
-.card h2 { font-size: 22px; color: var(--color-text); }
-.card p { font-size: 14px; color: var(--color-text-secondary); }
+.card h2 {
+  font-size: 22px;
+  color: var(--color-text);
+}
+.card p {
+  font-size: 14px;
+  color: var(--color-text-secondary);
+}
 
-.messageSuccess, .messageError {
+.messageSuccess,
+.messageError {
   font-size: 13px;
   margin: 0;
 }
-.messageSuccess { color: var(--color-success); }
-.messageError { color: var(--color-error); }
+.messageSuccess {
+  color: var(--color-success);
+}
+.messageError {
+  color: var(--color-error);
+}
 
 .link {
   margin-top: 4px;

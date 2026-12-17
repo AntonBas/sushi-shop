@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 import { useProducts } from "./useProducts";
 import { NotificationProvider } from "@/context/NotificationContext";
 import * as productsApi from "@/features/product/api/products";
-import type { ProductListResponse } from '@/features/product/types/product';
+import type { ProductListResponse } from "@/features/product/types/product";
 import type { Page } from "@/types/common";
 
 vi.mock("@/features/product/api/products");
@@ -15,9 +15,7 @@ const wrapper = ({ children }: { children: ReactNode }) => (
 
 function pageOf(names: string[]): Page<ProductListResponse> {
   return {
-    content: names.map(
-      (name, i) => ({ id: i, name }) as ProductListResponse,
-    ),
+    content: names.map((name, i) => ({ id: i, name }) as ProductListResponse),
     page: { totalPages: 1, totalElements: names.length, size: 12, number: 0 },
   } as Page<ProductListResponse>;
 }

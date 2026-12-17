@@ -26,14 +26,34 @@ import OrderCancelPage from "./features/order/pages/Order/Cancel/CancelPage";
 import NotFoundPage from "./pages/NotFound/NotFoundPage";
 import PrivacyPolicyPage from "./pages/Privacy/PrivacyPolicyPage";
 
-const AdminLayout = lazy(() => import("./components/Admin/AdminLayout/AdminLayout"));
-const AdminProductsPage = lazy(() => import("./features/product/admin/Products/AdminProductsPage/AdminProductsPage"));
-const AdminProductForm = lazy(() => import("./features/product/admin/Products/AdminProductForm/AdminProductForm"));
-const AdminOrdersPage = lazy(() => import("./features/order/admin/Orders/AdminOrdersPage"));
-const AdminPromotionsPage = lazy(() => import("./features/promotion/admin/Promotions/AdminPromotionsPage/AdminPromotionsPage"));
-const AdminPromotionForm = lazy(() => import("./features/promotion/admin/Promotions/AdminPromotionForm/AdminPromotionForm"));
-const AdminAuditPage = lazy(() => import("./features/audit/admin/Audit/AdminAuditPage"));
-const AdminUsersPage = lazy(() => import("./features/user/admin/Users/AdminUsersPage"));
+const AdminLayout = lazy(
+  () => import("./components/Admin/AdminLayout/AdminLayout"),
+);
+const AdminProductsPage = lazy(
+  () =>
+    import("./features/product/admin/Products/AdminProductsPage/AdminProductsPage"),
+);
+const AdminProductForm = lazy(
+  () =>
+    import("./features/product/admin/Products/AdminProductForm/AdminProductForm"),
+);
+const AdminOrdersPage = lazy(
+  () => import("./features/order/admin/Orders/AdminOrdersPage"),
+);
+const AdminPromotionsPage = lazy(
+  () =>
+    import("./features/promotion/admin/Promotions/AdminPromotionsPage/AdminPromotionsPage"),
+);
+const AdminPromotionForm = lazy(
+  () =>
+    import("./features/promotion/admin/Promotions/AdminPromotionForm/AdminPromotionForm"),
+);
+const AdminAuditPage = lazy(
+  () => import("./features/audit/admin/Audit/AdminAuditPage"),
+);
+const AdminUsersPage = lazy(
+  () => import("./features/user/admin/Users/AdminUsersPage"),
+);
 
 function App() {
   const { loading } = useAuth();
@@ -49,8 +69,22 @@ function App() {
         <Route path="/products/:slug" element={<ProductPage />} />
         <Route path="/promotions/:slug" element={<PromotionPage />} />
         <Route path="/privacy" element={<PrivacyPolicyPage />} />
-        <Route path="/login" element={<GuestRoute><Login /></GuestRoute>} />
-        <Route path="/register" element={<GuestRoute><Register /></GuestRoute>} />
+        <Route
+          path="/login"
+          element={
+            <GuestRoute>
+              <Login />
+            </GuestRoute>
+          }
+        />
+        <Route
+          path="/register"
+          element={
+            <GuestRoute>
+              <Register />
+            </GuestRoute>
+          }
+        />
         <Route path="/forgot-password" element={<ForgotPassword />} />
         <Route path="/reset-password" element={<ResetPassword />} />
         <Route
@@ -106,15 +140,71 @@ function App() {
         }
       >
         <Route index element={<Navigate to="orders" replace />} />
-        <Route path="products" element={<ProtectedRoute adminOnly><AdminProductsPage /></ProtectedRoute>} />
-        <Route path="products/new" element={<ProtectedRoute adminOnly><AdminProductForm /></ProtectedRoute>} />
-        <Route path="products/:id/edit" element={<ProtectedRoute adminOnly><AdminProductForm /></ProtectedRoute>} />
+        <Route
+          path="products"
+          element={
+            <ProtectedRoute adminOnly>
+              <AdminProductsPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="products/new"
+          element={
+            <ProtectedRoute adminOnly>
+              <AdminProductForm />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="products/:id/edit"
+          element={
+            <ProtectedRoute adminOnly>
+              <AdminProductForm />
+            </ProtectedRoute>
+          }
+        />
         <Route path="orders" element={<AdminOrdersPage />} />
-        <Route path="promotions" element={<ProtectedRoute adminOnly><AdminPromotionsPage /></ProtectedRoute>} />
-        <Route path="promotions/new" element={<ProtectedRoute adminOnly><AdminPromotionForm /></ProtectedRoute>} />
-        <Route path="promotions/:id/edit" element={<ProtectedRoute adminOnly><AdminPromotionForm /></ProtectedRoute>} />
-        <Route path="users" element={<ProtectedRoute adminOnly><AdminUsersPage /></ProtectedRoute>} />
-        <Route path="audit" element={<ProtectedRoute adminOnly><AdminAuditPage /></ProtectedRoute>} />
+        <Route
+          path="promotions"
+          element={
+            <ProtectedRoute adminOnly>
+              <AdminPromotionsPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="promotions/new"
+          element={
+            <ProtectedRoute adminOnly>
+              <AdminPromotionForm />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="promotions/:id/edit"
+          element={
+            <ProtectedRoute adminOnly>
+              <AdminPromotionForm />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="users"
+          element={
+            <ProtectedRoute adminOnly>
+              <AdminUsersPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="audit"
+          element={
+            <ProtectedRoute adminOnly>
+              <AdminAuditPage />
+            </ProtectedRoute>
+          }
+        />
       </Route>
     </Routes>
   );

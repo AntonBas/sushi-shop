@@ -1,8 +1,11 @@
-import type { OrderResponse } from '@/features/order/types/order'
-import type { OrderStatus } from '@/types/enums';
+import type { OrderResponse } from "@/features/order/types/order";
+import type { OrderStatus } from "@/types/enums";
 
 export const getStatusFlow = (
-  order: Pick<OrderResponse, "status" | "deliveryMethod" | "paymentMethod" | "paymentStatus">,
+  order: Pick<
+    OrderResponse,
+    "status" | "deliveryMethod" | "paymentMethod" | "paymentStatus"
+  >,
 ): OrderStatus[] => {
   const cashOnDelivery = order.paymentMethod === "ON_DELIVERY";
   switch (order.status) {

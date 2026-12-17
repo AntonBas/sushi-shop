@@ -3,32 +3,44 @@ import { useAuditLogs } from "@/features/audit/hooks/useAudit";
 import Loading from "@/components/UI/Loading/Loading";
 import Pagination from "@/components/UI/Pagination/Pagination";
 import { AUDIT_ACTIONS } from "@/types/enums";
-import { pickAllowed, useDebouncedParamInput, useListSearchParams } from "@/hooks/common/useListSearchParams";
+import {
+  pickAllowed,
+  useDebouncedParamInput,
+  useListSearchParams,
+} from "@/hooks/common/useListSearchParams";
 import styles from "./AdminAuditPage.module.css";
 
 const DATE_TIME_LOCAL = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/;
 
 function validDateTimeLocal(value: string): string {
-  return DATE_TIME_LOCAL.test(value) && !Number.isNaN(new Date(value).getTime()) ? value : "";
+  return DATE_TIME_LOCAL.test(value) && !Number.isNaN(new Date(value).getTime())
+    ? value
+    : "";
 }
 
 export default function AdminAuditPage() {
   const { logs, totalPages, loading, loadLogs } = useAuditLogs();
-  const { page, getParam, updateParams, setPage, keepPageInRange } = useListSearchParams();
+  const { page, getParam, updateParams, setPage, keepPageInRange } =
+    useListSearchParams();
   const action = pickAllowed(getParam("action"), AUDIT_ACTIONS);
   const entityName = getParam("entity");
-  const entityId = /^\d+$/.test(getParam("entityId")) ? getParam("entityId") : "";
+  const entityId = /^\d+$/.test(getParam("entityId"))
+    ? getParam("entityId")
+    : "";
   const performedBy = getParam("user");
   const start = validDateTimeLocal(getParam("from"));
   const end = validDateTimeLocal(getParam("to"));
-  const [entityNameInput, handleEntityNameChange] = useDebouncedParamInput(entityName, (value) =>
-    updateParams({ entity: value }, { replace: true }),
+  const [entityNameInput, handleEntityNameChange] = useDebouncedParamInput(
+    entityName,
+    (value) => updateParams({ entity: value }, { replace: true }),
   );
-  const [entityIdInput, handleEntityIdChange] = useDebouncedParamInput(entityId, (value) =>
-    updateParams({ entityId: value }, { replace: true }),
+  const [entityIdInput, handleEntityIdChange] = useDebouncedParamInput(
+    entityId,
+    (value) => updateParams({ entityId: value }, { replace: true }),
   );
-  const [performedByInput, handlePerformedByChange] = useDebouncedParamInput(performedBy, (value) =>
-    updateParams({ user: value }, { replace: true }),
+  const [performedByInput, handlePerformedByChange] = useDebouncedParamInput(
+    performedBy,
+    (value) => updateParams({ user: value }, { replace: true }),
   );
 
   useEffect(() => {
@@ -46,7 +58,8 @@ export default function AdminAuditPage() {
     keepPageInRange(totalPages);
   }, [totalPages, keepPageInRange]);
 
-  if (loading && logs.length === 0) return <Loading text="Loading audit logs..." />;
+  if (loading && logs.length === 0)
+    return <Loading text="Loading audit logs..." />;
 
   return (
     <div className={styles.page}>
@@ -94,14 +107,18 @@ export default function AdminAuditPage() {
           type="datetime-local"
           aria-label="From date"
           value={start}
-          onChange={(e) => updateParams({ from: e.target.value }, { replace: true })}
+          onChange={(e) =>
+            updateParams({ from: e.target.value }, { replace: true })
+          }
           className={styles.filterInput}
         />
         <input
           type="datetime-local"
           aria-label="To date"
           value={end}
-          onChange={(e) => updateParams({ to: e.target.value }, { replace: true })}
+          onChange={(e) =>
+            updateParams({ to: e.target.value }, { replace: true })
+          }
           className={styles.filterInput}
         />
       </div>

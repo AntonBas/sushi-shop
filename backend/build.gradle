@@ -75,6 +75,9 @@ dependencies {
 tasks.named('test') {
     useJUnitPlatform()
     systemProperty 'user.timezone', 'UTC'
+    inputs.files(fileTree('../frontend/src') { include '**/types/**' })
+            .withPropertyName('frontendTypes')
+            .withPathSensitivity(PathSensitivity.RELATIVE)
     finalizedBy jacocoTestReport
 }
 
@@ -106,4 +109,26 @@ jacocoTestReport {
         xml.required = true
         html.required = true
     }
+}
+
+jacocoTestCoverageVerification {
+    dependsOn test
+    violationRules {
+        rule {
+            limit {
+                counter = 'LINE'
+                minimum = 0.88
+            }
+        }
+        rule {
+            limit {
+                counter = 'BRANCH'
+                minimum = 0.74
+            }
+        }
+    }
+}
+
+tasks.named('check') {
+    dependsOn jacocoTestCoverageVerification
 }

@@ -1,22 +1,22 @@
 export interface Page<T> {
-  content: T[]
+  content: T[];
   page: {
-    size: number
-    number: number
-    totalElements: number
-    totalPages: number
-  }
+    size: number;
+    number: number;
+    totalElements: number;
+    totalPages: number;
+  };
 }
 
 interface ApiSubError {
-  object: string
-  field?: string | null
-  rejectedValue?: unknown
-  message: string
+  object: string;
+  field?: string | null;
+  rejectedValue?: unknown;
+  message: string;
 }
 
 export interface ApiErrorResponse {
-  code?: string
-  message?: string
-  subErrors?: ApiSubError[]
+  code?: string;
+  message?: string;
+  subErrors?: ApiSubError[];
 }

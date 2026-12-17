@@ -6,16 +6,24 @@ import * as promotionsApi from "@/features/promotion/api/promotions";
 import ProductCard from "@/features/product/components/ProductCard/ProductCard";
 import Loading from "@/components/UI/Loading/Loading";
 import NotFoundPage from "@/pages/NotFound/NotFoundPage";
-import type { PromotionResponse } from '@/features/promotion/types/promotion';
+import type { PromotionResponse } from "@/features/promotion/types/promotion";
 import styles from "./PromotionPage.module.css";
 
 export default function PromotionPage() {
   const { slug } = useParams<{ slug: string }>();
   const [now] = useState(Date.now);
-  const { data: promotion, loading, errorStatus, run } = useApi<PromotionResponse>();
+  const {
+    data: promotion,
+    loading,
+    errorStatus,
+    run,
+  } = useApi<PromotionResponse>();
 
   useEffect(() => {
-    if (slug) void run(() => promotionsApi.getPromotionBySlug(slug), { silentStatuses: [404] });
+    if (slug)
+      void run(() => promotionsApi.getPromotionBySlug(slug), {
+        silentStatuses: [404],
+      });
   }, [slug, run]);
 
   if (loading) return <Loading text="Loading promotion..." />;

@@ -53,7 +53,9 @@ export default function PrivacyPolicyPage() {
   return (
     <div className={styles.page}>
       <h1>Privacy Policy</h1>
-      <p className={styles.subtitle}>What data Sushi Bas Shop collects and how it is used</p>
+      <p className={styles.subtitle}>
+        What data Sushi Bas Shop collects and how it is used
+      </p>
 
       <div className={styles.sections}>
         {SECTIONS.map((section) => (
@@ -70,7 +72,8 @@ export default function PrivacyPolicyPage() {
         <section className={styles.section}>
           <h2>Contact</h2>
           <p>
-            Questions about your data: <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
+            Questions about your data:{" "}
+            <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
           </p>
         </section>
       </div>

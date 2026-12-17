@@ -9,7 +9,7 @@ import Button from "@/components/UI/Button/Button";
 import Input from "@/components/UI/Input/Input";
 import Loading from "@/components/UI/Loading/Loading";
 import Pagination from "@/components/UI/Pagination/Pagination";
-import type { PromotionResponse } from '@/features/promotion/types/promotion';
+import type { PromotionResponse } from "@/features/promotion/types/promotion";
 import { toDateTimeLocalValue } from "@/utils/dateTimeLocal";
 import { formatPrice } from "@/utils/formatPrice";
 import { useReturnTo } from "@/hooks/common/useReturnTo";
@@ -23,7 +23,8 @@ export default function AdminPromotionForm() {
   const { showNotification } = useNotification();
   const createApi = useApi<PromotionResponse>();
   const updateApi = useApi<PromotionResponse>();
-  const { loading: getLoading, run: getPromotion } = useApi<PromotionResponse>();
+  const { loading: getLoading, run: getPromotion } =
+    useApi<PromotionResponse>();
   const { products, totalPages, loading, loadProducts } = useProducts();
 
   const [title, setTitle] = useState("");
@@ -31,7 +32,10 @@ export default function AdminPromotionForm() {
   const [discountPercent, setDiscountPercent] = useState("");
   const [startDate, setStartDate] = useState("");
   const [endDate, setEndDate] = useState("");
-  const [loadedDates, setLoadedDates] = useState({ startDate: "", endDate: "" });
+  const [loadedDates, setLoadedDates] = useState({
+    startDate: "",
+    endDate: "",
+  });
   const [active, setActive] = useState(true);
   const [selectedProductIds, setSelectedProductIds] = useState<number[]>([]);
   const [selectedProductNames, setSelectedProductNames] = useState<
@@ -39,19 +43,25 @@ export default function AdminPromotionForm() {
   >({});
   const [productSearch, setProductSearch] = useState("");
   const [debouncedProductSearch, setDebouncedProductSearch] = useState("");
-  const productSearchDebounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const productSearchDebounceRef = useRef<ReturnType<typeof setTimeout> | null>(
+    null,
+  );
   const [productPage, setProductPage] = useState(0);
 
   useEffect(() => {
     if (isEdit) {
-      void getPromotion(() => promotionsApi.getPromotionById(Number(id)))
-        .then((promo) => {
+      void getPromotion(() => promotionsApi.getPromotionById(Number(id))).then(
+        (promo) => {
           if (!promo) return;
           setTitle(promo.title);
           setDescription(promo.description || "");
           setDiscountPercent(String(promo.discountPercent));
-          const loadedStart = promo.startDate ? toDateTimeLocalValue(promo.startDate) : "";
-          const loadedEnd = promo.endDate ? toDateTimeLocalValue(promo.endDate) : "";
+          const loadedStart = promo.startDate
+            ? toDateTimeLocalValue(promo.startDate)
+            : "";
+          const loadedEnd = promo.endDate
+            ? toDateTimeLocalValue(promo.endDate)
+            : "";
           setStartDate(loadedStart);
           setEndDate(loadedEnd);
           setLoadedDates({ startDate: loadedStart, endDate: loadedEnd });
@@ -60,7 +70,8 @@ export default function AdminPromotionForm() {
           setSelectedProductNames(
             Object.fromEntries(promo.products.map((p) => [p.id, p.name])),
           );
-        });
+        },
+      );
     }
   }, [id, isEdit, getPromotion]);
 
@@ -71,15 +82,23 @@ export default function AdminPromotionForm() {
     });
   }, [productPage, debouncedProductSearch, loadProducts]);
 
-  useEffect(() => () => {
-    if (productSearchDebounceRef.current) clearTimeout(productSearchDebounceRef.current);
-  }, []);
+  useEffect(
+    () => () => {
+      if (productSearchDebounceRef.current)
+        clearTimeout(productSearchDebounceRef.current);
+    },
+    [],
+  );
 
   const handleProductSearchChange = (value: string) => {
     setProductSearch(value);
     setProductPage(0);
-    if (productSearchDebounceRef.current) clearTimeout(productSearchDebounceRef.current);
-    productSearchDebounceRef.current = setTimeout(() => setDebouncedProductSearch(value), 300);
+    if (productSearchDebounceRef.current)
+      clearTimeout(productSearchDebounceRef.current);
+    productSearchDebounceRef.current = setTimeout(
+      () => setDebouncedProductSearch(value),
+      300,
+    );
   };
 
   const toggleProduct = (pid: number, name: string) => {
@@ -129,7 +148,8 @@ export default function AdminPromotionForm() {
         await updateApi.execute(() =>
           promotionsApi.updatePromotion(Number(id), {
             ...payload,
-            startDate: startDate !== loadedDates.startDate ? startIso : undefined,
+            startDate:
+              startDate !== loadedDates.startDate ? startIso : undefined,
             endDate: endDate !== loadedDates.endDate ? endIso : undefined,
             active,
           }),
@@ -168,7 +188,9 @@ export default function AdminPromotionForm() {
           placeholder="Weekend Sale"
         />
         <div className={styles.fieldGroup}>
-          <label htmlFor="promotion-description" className={styles.label}>Description</label>
+          <label htmlFor="promotion-description" className={styles.label}>
+            Description
+          </label>
           <textarea
             id="promotion-description"
             name="description"
@@ -203,8 +225,14 @@ export default function AdminPromotionForm() {
         </div>
         {isEdit && (
           <div className={styles.fieldGroup}>
-            <span id="promotion-status-label" className={styles.label}>Status</span>
-            <div className={styles.toggleRow} role="group" aria-labelledby="promotion-status-label">
+            <span id="promotion-status-label" className={styles.label}>
+              Status
+            </span>
+            <div
+              className={styles.toggleRow}
+              role="group"
+              aria-labelledby="promotion-status-label"
+            >
               <button
                 type="button"
                 aria-pressed={active}
