@@ -9,18 +9,18 @@ export default function Footer() {
     <footer className={styles.footer}>
       <div className={styles.container}>
         <div className={styles.brand}>
-          <h3>Sushi Bas Shop</h3>
+          <h2>Sushi Bas Shop</h2>
           <p>Fresh sushi delivered to your door</p>
         </div>
         <div className={styles.links}>
-          <h4>Quick Links</h4>
+          <h3>Quick Links</h3>
           <Link to="/">Home</Link>
           <Link to="/menu">Menu</Link>
           <Link to="/cart">Cart</Link>
           <Link to="/privacy">Privacy Policy</Link>
         </div>
         <div className={styles.contact}>
-          <h4>Contact</h4>
+          <h3>Contact</h3>
           <span>
             <Phone size={14} /> +380 96 179 4151
           </span>

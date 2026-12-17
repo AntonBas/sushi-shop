@@ -1,6 +1,5 @@
 import { useEffect, useEffectEvent, useRef } from "react";
 import { Client } from "@stomp/stompjs";
-import SockJS from "sockjs-client";
 import { issueWsTicket } from "@/features/auth/api/auth";
 import { API_BASE_URL } from "@/config/env";
 import { useNotification } from "@/context/useNotification";
@@ -51,9 +50,10 @@ export function useOrderSocket(onConnect: (client: Client) => void) {
     };
 
     const client = new Client({
-      webSocketFactory: () => new SockJS(`${API_BASE_URL}/ws`),
       beforeConnect: async (client) => {
         try {
+          const { default: SockJS } = await import("sockjs-client");
+          client.webSocketFactory = () => new SockJS(`${API_BASE_URL}/ws`);
           const ticket = await issueWsTicket();
           if (disposed) return;
           client.connectHeaders = { Authorization: `Bearer ${ticket}` };
