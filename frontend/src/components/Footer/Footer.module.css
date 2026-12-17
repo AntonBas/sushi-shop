@@ -14,7 +14,7 @@
   gap: 40px;
 }
 
-.brand h3 {
+.brand h2 {
   color: var(--color-primary);
   font-size: 20px;
   margin-bottom: 8px;
@@ -25,8 +25,8 @@
   font-size: 14px;
 }
 
-.links h4,
-.contact h4 {
+.links h3,
+.contact h3 {
   color: var(--color-text);
   font-size: 14px;
   margin-bottom: 12px;
@@ -99,4 +99,8 @@
     text-align: center;
     gap: 8px;
   }
+}
+
+.bottom a {
+  text-decoration: underline;
 }

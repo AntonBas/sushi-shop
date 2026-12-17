@@ -44,3 +44,9 @@
   justify-content: center;
   margin-top: 24px;
 }
+
+.actions a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+}
