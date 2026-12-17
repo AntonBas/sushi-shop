@@ -5,18 +5,18 @@ import AdminHeader from "@/components/Admin/AdminHeader/AdminHeader";
 import Loading from "@/components/UI/Loading/Loading";
 import styles from "./AdminLayout.module.css";
 
-const MOBILE_QUERY = "(max-width: 768px)";
+const COMPACT_QUERY = "(max-width: 1024px)";
 
 export default function AdminLayout() {
   const [isMobile, setIsMobile] = useState(
-    () => window.matchMedia(MOBILE_QUERY).matches,
+    () => window.matchMedia(COMPACT_QUERY).matches,
   );
   const [isSidebarOpen, setIsSidebarOpen] = useState(
-    () => !window.matchMedia(MOBILE_QUERY).matches,
+    () => !window.matchMedia(COMPACT_QUERY).matches,
   );
 
   useEffect(() => {
-    const mediaQuery = window.matchMedia(MOBILE_QUERY);
+    const mediaQuery = window.matchMedia(COMPACT_QUERY);
     const handleBreakpointChange = (event: MediaQueryListEvent) => {
       setIsMobile(event.matches);
       setIsSidebarOpen(!event.matches);
