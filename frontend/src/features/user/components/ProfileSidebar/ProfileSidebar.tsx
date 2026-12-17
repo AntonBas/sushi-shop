@@ -1,17 +1,27 @@
-import { Link, useLocation } from 'react-router-dom'
-import { User, Package, ArrowLeft } from 'lucide-react'
-import clsx from 'clsx'
-import styles from './ProfileSidebar.module.css'
+import { Link, useLocation } from "react-router-dom";
+import { User, Package, ArrowLeft } from "lucide-react";
+import clsx from "clsx";
+import styles from "./ProfileSidebar.module.css";
 
 export default function ProfileSidebar() {
-  const location = useLocation()
+  const location = useLocation();
 
-  const profileSubPaths = ['/profile', '/profile/address', '/profile/security']
+  const profileSubPaths = ["/profile", "/profile/address", "/profile/security"];
 
   const menuItems = [
-    { path: '/profile', label: 'My Profile', icon: User, isActive: profileSubPaths.includes(location.pathname) },
-    { path: '/profile/orders', label: 'My Orders', icon: Package, isActive: location.pathname === '/profile/orders' },
-  ]
+    {
+      path: "/profile",
+      label: "My Profile",
+      icon: User,
+      isActive: profileSubPaths.includes(location.pathname),
+    },
+    {
+      path: "/profile/orders",
+      label: "My Orders",
+      icon: Package,
+      isActive: location.pathname === "/profile/orders",
+    },
+  ];
 
   return (
     <aside className={styles.sidebar}>
@@ -21,7 +31,7 @@ export default function ProfileSidebar() {
 
       <nav className={styles.nav}>
         {menuItems.map((item) => {
-          const Icon = item.icon
+          const Icon = item.icon;
           return (
             <Link
               key={item.path}
@@ -31,7 +41,7 @@ export default function ProfileSidebar() {
               <Icon size={20} className={styles.icon} />
               <span>{item.label}</span>
             </Link>
-          )
+          );
         })}
       </nav>
 
@@ -42,5 +52,5 @@ export default function ProfileSidebar() {
         </Link>
       </div>
     </aside>
-  )
+  );
 }

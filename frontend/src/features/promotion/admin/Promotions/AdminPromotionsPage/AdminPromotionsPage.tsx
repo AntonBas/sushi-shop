@@ -9,9 +9,12 @@ import Button from "@/components/UI/Button/Button";
 import Loading from "@/components/UI/Loading/Loading";
 import Pagination from "@/components/UI/Pagination/Pagination";
 import Modal from "@/components/UI/Modal/Modal";
-import type { PromotionResponse } from '@/features/promotion/types/promotion';
+import type { PromotionResponse } from "@/features/promotion/types/promotion";
 import type { Page } from "@/types/common";
-import { useDebouncedParamInput, useListSearchParams } from "@/hooks/common/useListSearchParams";
+import {
+  useDebouncedParamInput,
+  useListSearchParams,
+} from "@/hooks/common/useListSearchParams";
 import { useReturnToState } from "@/hooks/common/useReturnTo";
 import styles from "./AdminPromotionsPage.module.css";
 
@@ -19,10 +22,12 @@ export default function AdminPromotionsPage() {
   const navigate = useNavigate();
   const { showNotification } = useNotification();
   const { data, loading, run } = useApi<Page<PromotionResponse>>();
-  const { page, getParam, updateParams, setPage, keepPageInRange } = useListSearchParams();
+  const { page, getParam, updateParams, setPage, keepPageInRange } =
+    useListSearchParams();
   const debouncedSearch = getParam("search");
-  const [search, handleSearchChange] = useDebouncedParamInput(debouncedSearch, (value) =>
-    updateParams({ search: value }, { replace: true }),
+  const [search, handleSearchChange] = useDebouncedParamInput(
+    debouncedSearch,
+    (value) => updateParams({ search: value }, { replace: true }),
   );
   const returnToState = useReturnToState();
   const [deleteId, setDeleteId] = useState<number | null>(null);
@@ -47,7 +52,10 @@ export default function AdminPromotionsPage() {
       showNotification("Promotion deleted", "success");
       void loadPromotions(page, debouncedSearch || undefined);
     } catch (err: unknown) {
-      showNotification(getErrorMessage(err, "Failed to delete promotion"), "error");
+      showNotification(
+        getErrorMessage(err, "Failed to delete promotion"),
+        "error",
+      );
     }
   };
 
@@ -63,7 +71,11 @@ export default function AdminPromotionsPage() {
     <div className={styles.page}>
       <div className={styles.header}>
         <h1>Promotions</h1>
-        <Button onClick={() => void navigate("/admin/promotions/new", { state: returnToState })}>
+        <Button
+          onClick={() =>
+            void navigate("/admin/promotions/new", { state: returnToState })
+          }
+        >
           Add Promotion
         </Button>
       </div>
@@ -83,7 +95,11 @@ export default function AdminPromotionsPage() {
         <div className={styles.empty}>
           <h3>No promotions found</h3>
           <p>Create your first promotion</p>
-          <Button onClick={() => void navigate("/admin/promotions/new", { state: returnToState })}>
+          <Button
+            onClick={() =>
+              void navigate("/admin/promotions/new", { state: returnToState })
+            }
+          >
             Add Promotion
           </Button>
         </div>
@@ -130,7 +146,10 @@ export default function AdminPromotionsPage() {
                         <button
                           type="button"
                           onClick={() =>
-                            void navigate(`/admin/promotions/${promo.id}/edit`, { state: returnToState })
+                            void navigate(
+                              `/admin/promotions/${promo.id}/edit`,
+                              { state: returnToState },
+                            )
                           }
                           className={styles.editBtn}
                           aria-label={`Edit ${promo.title}`}

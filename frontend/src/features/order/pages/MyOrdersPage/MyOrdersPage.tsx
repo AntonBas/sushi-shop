@@ -1,3 +1,4 @@
+import { optimizedImage } from "@/utils/optimizedImage";
 import { useState, useEffect, useRef, useCallback } from "react";
 import { useApi } from "@/hooks/common/useApi";
 import { useNotification } from "@/context/useNotification";
@@ -8,7 +9,10 @@ import * as paymentsApi from "@/api/payments";
 import { formatPrice } from "@/utils/formatPrice";
 import Loading from "@/components/UI/Loading/Loading";
 import Pagination from "@/components/UI/Pagination/Pagination";
-import type { OrderStatusUpdateResponse, UserOrderResponse } from '@/features/order/types/order';
+import type {
+  OrderStatusUpdateResponse,
+  UserOrderResponse,
+} from "@/features/order/types/order";
 import type { Page } from "@/types/common";
 import {
   ORDER_STATUS_COLORS,
@@ -53,16 +57,23 @@ export default function MyOrdersPage() {
 
     currentIds.forEach((id) => {
       if (subscriptionsRef.current.has(id)) return;
-      const subscription = client.subscribe(`/topic/orders/${id}`, (message) => {
-        const update = JSON.parse(message.body) as OrderStatusUpdateResponse;
-        setOrders((prev) =>
-          prev.map((o) =>
-            o.id === update.orderId
-              ? { ...o, status: update.status, paymentStatus: update.paymentStatus }
-              : o,
-          ),
-        );
-      });
+      const subscription = client.subscribe(
+        `/topic/orders/${id}`,
+        (message) => {
+          const update = JSON.parse(message.body) as OrderStatusUpdateResponse;
+          setOrders((prev) =>
+            prev.map((o) =>
+              o.id === update.orderId
+                ? {
+                    ...o,
+                    status: update.status,
+                    paymentStatus: update.paymentStatus,
+                  }
+                : o,
+            ),
+          );
+        },
+      );
       subscriptionsRef.current.set(id, subscription);
     });
   }, []);
@@ -84,7 +95,10 @@ export default function MyOrdersPage() {
       const url = await paymentsApi.createCheckout(order.id);
       if (url) window.location.assign(url);
     } catch (err) {
-      showNotification(getErrorMessage(err, "Could not start payment"), "error");
+      showNotification(
+        getErrorMessage(err, "Could not start payment"),
+        "error",
+      );
     } finally {
       setPayLoading(null);
     }
@@ -182,13 +196,16 @@ export default function MyOrdersPage() {
                 )}
 
                 {expandedId === order.id && (
-                  <div id={`order-details-${order.id}`} className={styles.orderDetails}>
+                  <div
+                    id={`order-details-${order.id}`}
+                    className={styles.orderDetails}
+                  >
                     <div className={styles.itemsList}>
                       {order.items.map((item) => (
                         <div key={item.productId} className={styles.item}>
                           {item.mainImage && (
                             <img
-                              src={item.mainImage}
+                              src={optimizedImage(item.mainImage, 160)}
                               alt={item.productName}
                               className={styles.itemImage}
                               loading="lazy"
@@ -197,7 +214,9 @@ export default function MyOrdersPage() {
                           <span>
                             {item.productName} × {item.quantity}
                           </span>
-                          <span>{formatPrice(item.unitPrice * item.quantity)}₴</span>
+                          <span>
+                            {formatPrice(item.unitPrice * item.quantity)}₴
+                          </span>
                         </div>
                       ))}
                     </div>

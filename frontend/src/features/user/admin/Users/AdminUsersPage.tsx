@@ -6,14 +6,18 @@ import { useNotification } from "@/context/useNotification";
 import * as adminUsersApi from "@/features/user/api/adminUsers";
 import { getErrorMessage } from "@/api/errorMessage";
 import { formatPrice } from "@/utils/formatPrice";
-import { pickAllowed, useDebouncedParamInput, useListSearchParams } from "@/hooks/common/useListSearchParams";
+import {
+  pickAllowed,
+  useDebouncedParamInput,
+  useListSearchParams,
+} from "@/hooks/common/useListSearchParams";
 import Loading from "@/components/UI/Loading/Loading";
 import Pagination from "@/components/UI/Pagination/Pagination";
 import Button from "@/components/UI/Button/Button";
 import Modal from "@/components/UI/Modal/Modal";
 import { USER_ROLE_LABELS, USER_ROLES } from "@/types/enums";
-import type { AdminUserResponse } from '@/features/user/types/adminUser'
-import type { UserRole } from '@/types/enums';
+import type { AdminUserResponse } from "@/features/user/types/adminUser";
+import type { UserRole } from "@/types/enums";
 import styles from "./AdminUsersPage.module.css";
 
 const SORT_OPTIONS = [
@@ -36,15 +40,19 @@ export default function AdminUsersPage() {
   const { users, totalPages, loading, loadUsers } = useAdminUsers();
   const { user: currentUser } = useAuth();
   const { showNotification } = useNotification();
-  const { page, getParam, updateParams, setPage, keepPageInRange } = useListSearchParams();
+  const { page, getParam, updateParams, setPage, keepPageInRange } =
+    useListSearchParams();
   const search = getParam("search");
   const role = pickAllowed(getParam("role"), USER_ROLES);
   const verified = pickAllowed(getParam("verified"), VERIFIED_VALUES);
   const sort = pickAllowed(getParam("sort"), SORT_VALUES) || "createdAt,desc";
-  const [searchInput, handleSearchChange] = useDebouncedParamInput(search, (value) =>
-    updateParams({ search: value }, { replace: true }),
+  const [searchInput, handleSearchChange] = useDebouncedParamInput(
+    search,
+    (value) => updateParams({ search: value }, { replace: true }),
   );
-  const [pendingChange, setPendingChange] = useState<PendingRoleChange | null>(null);
+  const [pendingChange, setPendingChange] = useState<PendingRoleChange | null>(
+    null,
+  );
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
@@ -63,7 +71,10 @@ export default function AdminUsersPage() {
     if (!pendingChange) return;
     setSaving(true);
     try {
-      await adminUsersApi.changeUserRole(pendingChange.user.id, pendingChange.role);
+      await adminUsersApi.changeUserRole(
+        pendingChange.user.id,
+        pendingChange.role,
+      );
       showNotification(
         `${pendingChange.user.email} is now ${USER_ROLE_LABELS[pendingChange.role]}`,
         "success",
@@ -125,7 +136,11 @@ export default function AdminUsersPage() {
         </select>
         <select
           value={sort}
-          onChange={(e) => updateParams({ sort: e.target.value === "createdAt,desc" ? "" : e.target.value })}
+          onChange={(e) =>
+            updateParams({
+              sort: e.target.value === "createdAt,desc" ? "" : e.target.value,
+            })
+          }
           className={styles.filterSelect}
           aria-label="Sort users"
         >
@@ -165,15 +180,28 @@ export default function AdminUsersPage() {
                         <div className={styles.userCell}>
                           <span className={styles.userName}>{user.name}</span>
                           <span className={styles.userEmail}>{user.email}</span>
-                          {user.phone && <span className={styles.userEmail}>{user.phone}</span>}
+                          {user.phone && (
+                            <span className={styles.userEmail}>
+                              {user.phone}
+                            </span>
+                          )}
                         </div>
                       </td>
                       <td data-label="Role">
                         <select
                           value={user.userRole}
                           disabled={isSelf}
-                          title={isSelf ? "You cannot change your own role" : undefined}
-                          onChange={(e) => setPendingChange({ user, role: e.target.value as UserRole })}
+                          title={
+                            isSelf
+                              ? "You cannot change your own role"
+                              : undefined
+                          }
+                          onChange={(e) =>
+                            setPendingChange({
+                              user,
+                              role: e.target.value as UserRole,
+                            })
+                          }
                           className={styles.roleSelect}
                           aria-label={`Role of ${user.email}`}
                         >
@@ -185,14 +213,26 @@ export default function AdminUsersPage() {
                         </select>
                       </td>
                       <td data-label="Email">
-                        <span className={user.emailVerified ? styles.badgeSuccess : styles.badgeMuted}>
+                        <span
+                          className={
+                            user.emailVerified
+                              ? styles.badgeSuccess
+                              : styles.badgeMuted
+                          }
+                        >
                           {user.emailVerified ? "Verified" : "Not verified"}
                         </span>
                       </td>
-                      <td data-label="Sign-in">{user.hasPassword ? "Password" : "Google"}</td>
+                      <td data-label="Sign-in">
+                        {user.hasPassword ? "Password" : "Google"}
+                      </td>
                       <td data-label="Orders">{user.ordersCount}</td>
-                      <td data-label="Spent">{formatPrice(user.totalSpent)}₴</td>
-                      <td data-label="Registered">{new Date(user.createdAt).toLocaleDateString()}</td>
+                      <td data-label="Spent">
+                        {formatPrice(user.totalSpent)}₴
+                      </td>
+                      <td data-label="Registered">
+                        {new Date(user.createdAt).toLocaleDateString()}
+                      </td>
                     </tr>
                   );
                 })}
@@ -200,7 +240,11 @@ export default function AdminUsersPage() {
             </table>
           </div>
 
-          <Pagination currentPage={page} totalPages={totalPages} onPageChange={setPage} />
+          <Pagination
+            currentPage={page}
+            totalPages={totalPages}
+            onPageChange={setPage}
+          />
         </>
       )}
 
@@ -212,15 +256,19 @@ export default function AdminUsersPage() {
         {pendingChange && (
           <p>
             Change role of {pendingChange.user.email} from{" "}
-            {USER_ROLE_LABELS[pendingChange.user.userRole]} to {USER_ROLE_LABELS[pendingChange.role]}?
-            They will be signed out of all sessions.
+            {USER_ROLE_LABELS[pendingChange.user.userRole]} to{" "}
+            {USER_ROLE_LABELS[pendingChange.role]}? They will be signed out of
+            all sessions.
           </p>
         )}
         <div className={styles.modalActions}>
           <Button onClick={() => setPendingChange(null)} variant="secondary">
             Cancel
           </Button>
-          <Button onClick={() => void handleConfirmRoleChange()} loading={saving}>
+          <Button
+            onClick={() => void handleConfirmRoleChange()}
+            loading={saving}
+          >
             Change Role
           </Button>
         </div>

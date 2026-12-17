@@ -3,8 +3,8 @@ import { isAxiosError } from "axios";
 import * as authApi from "@/features/auth/api/auth";
 import * as usersApi from "@/features/user/api/user";
 import { setUnauthorizedHandler } from "@/api/client";
-import type { LoginRequest, RegisterRequest } from '@/features/auth/types/auth'
-import type { UserResponse } from '@/features/user/types/user';
+import type { LoginRequest, RegisterRequest } from "@/features/auth/types/auth";
+import type { UserResponse } from "@/features/user/types/user";
 import { AuthContext } from "./auth-context";
 
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
@@ -40,10 +40,13 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
   }, []);
 
   const logout = useCallback(() => {
-    void authApi.logout().catch(() => undefined).finally(() => {
-      setUser(null);
-      window.location.href = "/login";
-    });
+    void authApi
+      .logout()
+      .catch(() => undefined)
+      .finally(() => {
+        setUser(null);
+        window.location.href = "/login";
+      });
   }, []);
 
   const refreshUser = useCallback(async () => {

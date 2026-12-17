@@ -1,3 +1,4 @@
+import { optimizedImage } from "@/utils/optimizedImage";
 import { useState, useEffect, useRef } from "react";
 import { useParams, Link } from "react-router-dom";
 import {
@@ -24,7 +25,8 @@ import styles from "./ProductPage.module.css";
 
 export default function ProductPage() {
   const { slug } = useParams<{ slug: string }>();
-  const { product, productLoading, productNotFound, getProductBySlug } = useProducts();
+  const { product, productLoading, productNotFound, getProductBySlug } =
+    useProducts();
   const { addItem } = useCart();
   const { showNotification } = useNotification();
   const [quantity, setQuantity] = useState(1);
@@ -135,14 +137,23 @@ export default function ProductPage() {
         <div className={styles.images}>
           <div
             className={styles.mainImageWrapper}
-            onTouchStart={product.images.length > 1 ? handleTouchStart : undefined}
-            onTouchMove={product.images.length > 1 ? handleTouchMove : undefined}
+            onTouchStart={
+              product.images.length > 1 ? handleTouchStart : undefined
+            }
+            onTouchMove={
+              product.images.length > 1 ? handleTouchMove : undefined
+            }
             onTouchEnd={product.images.length > 1 ? handleTouchEnd : undefined}
-            onClickCapture={product.images.length > 1 ? handleImageClickCapture : undefined}
+            onClickCapture={
+              product.images.length > 1 ? handleImageClickCapture : undefined
+            }
           >
             <Zoom>
               <img
-                src={product.images[activeImage]?.url || "/placeholder.svg"}
+                src={optimizedImage(
+                  product.images[activeImage]?.url || "/placeholder.svg",
+                  1000,
+                )}
                 alt={product.name}
                 className={styles.mainImage}
               />
@@ -178,7 +189,11 @@ export default function ProductPage() {
                   className={`${styles.thumb} ${i === activeImage ? styles.activeThumb : ""}`}
                   aria-label={`View image ${i + 1}`}
                 >
-                  <img src={img.url} alt="" loading="lazy" />
+                  <img
+                    src={optimizedImage(img.url, 160)}
+                    alt=""
+                    loading="lazy"
+                  />
                 </button>
               ))}
             </div>
@@ -204,7 +219,9 @@ export default function ProductPage() {
           <div className={styles.priceRow}>
             {discounted && (
               <>
-                <span className={styles.oldPrice}>{formatPrice(product.price)}₴</span>
+                <span className={styles.oldPrice}>
+                  {formatPrice(product.price)}₴
+                </span>
                 <span className={styles.discount}>
                   -{product.discountPercent}%
                 </span>
@@ -247,18 +264,27 @@ export default function ProductPage() {
               <span>{quantity}</span>
               <button
                 type="button"
-                onClick={() => setQuantity((q) => Math.min(MAX_CART_QUANTITY, q + 1))}
+                onClick={() =>
+                  setQuantity((q) => Math.min(MAX_CART_QUANTITY, q + 1))
+                }
                 disabled={quantity >= MAX_CART_QUANTITY}
                 aria-label="Increase quantity"
               >
                 +
               </button>
             </div>
-            <Button onClick={handleAddToCart} className={styles.addBtn} disabled={!product.available}>
+            <Button
+              onClick={handleAddToCart}
+              className={styles.addBtn}
+              disabled={!product.available}
+            >
               {product.available ? (
                 <>
                   <ShoppingCart size={18} /> Add to Cart —{" "}
-                  {formatPrice((product.discountedPrice || product.price) * quantity)}₴
+                  {formatPrice(
+                    (product.discountedPrice || product.price) * quantity,
+                  )}
+                  ₴
                 </>
               ) : (
                 "Currently unavailable"

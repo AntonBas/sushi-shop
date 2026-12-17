@@ -64,7 +64,10 @@ export function useOrderSocket(onConnect: (client: Client) => void) {
           await client.deactivate();
           if (disposed) return;
           clearRetry();
-          retryId = window.setTimeout(() => client.activate(), RECONNECT_DELAY_MS);
+          retryId = window.setTimeout(
+            () => client.activate(),
+            RECONNECT_DELAY_MS,
+          );
         }
       },
       reconnectDelay: RECONNECT_DELAY_MS,
