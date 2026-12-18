@@ -1,18 +1,16 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import { ArrowLeft, Search, X } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import { useApi } from "@/hooks/common/useApi";
-import { useProducts } from "@/features/product/hooks/useProducts";
 import { useNotification } from "@/context/useNotification";
 import * as promotionsApi from "@/features/promotion/api/promotions";
 import Button from "@/components/UI/Button/Button";
 import Input from "@/components/UI/Input/Input";
 import Loading from "@/components/UI/Loading/Loading";
-import Pagination from "@/components/UI/Pagination/Pagination";
 import type { PromotionResponse } from "@/features/promotion/types/promotion";
 import { toDateTimeLocalValue } from "@/utils/dateTimeLocal";
-import { formatPrice } from "@/utils/formatPrice";
 import { useReturnTo } from "@/hooks/common/useReturnTo";
+import PromotionProductPicker from "./PromotionProductPicker";
 import styles from "./AdminPromotionForm.module.css";
 
 export default function AdminPromotionForm() {
@@ -25,7 +23,6 @@ export default function AdminPromotionForm() {
   const updateApi = useApi<PromotionResponse>();
   const { loading: getLoading, run: getPromotion } =
     useApi<PromotionResponse>();
-  const { products, totalPages, loading, loadProducts } = useProducts();
 
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
@@ -41,12 +38,6 @@ export default function AdminPromotionForm() {
   const [selectedProductNames, setSelectedProductNames] = useState<
     Record<number, string>
   >({});
-  const [productSearch, setProductSearch] = useState("");
-  const [debouncedProductSearch, setDebouncedProductSearch] = useState("");
-  const productSearchDebounceRef = useRef<ReturnType<typeof setTimeout> | null>(
-    null,
-  );
-  const [productPage, setProductPage] = useState(0);
 
   useEffect(() => {
     if (isEdit) {
@@ -74,32 +65,6 @@ export default function AdminPromotionForm() {
       );
     }
   }, [id, isEdit, getPromotion]);
-
-  useEffect(() => {
-    void loadProducts(productPage, {
-      search: debouncedProductSearch || undefined,
-      available: true,
-    });
-  }, [productPage, debouncedProductSearch, loadProducts]);
-
-  useEffect(
-    () => () => {
-      if (productSearchDebounceRef.current)
-        clearTimeout(productSearchDebounceRef.current);
-    },
-    [],
-  );
-
-  const handleProductSearchChange = (value: string) => {
-    setProductSearch(value);
-    setProductPage(0);
-    if (productSearchDebounceRef.current)
-      clearTimeout(productSearchDebounceRef.current);
-    productSearchDebounceRef.current = setTimeout(
-      () => setDebouncedProductSearch(value),
-      300,
-    );
-  };
 
   const toggleProduct = (pid: number, name: string) => {
     setSelectedProductIds((prev) => {
@@ -252,65 +217,12 @@ export default function AdminPromotionForm() {
             </div>
           </div>
         )}
-        <div className={styles.fieldGroup}>
-          <span className={styles.label}>
-            Products ({selectedProductIds.length} selected)
-          </span>
-          {selectedProductIds.length > 0 && (
-            <div className={styles.selectedList}>
-              {selectedProductIds.map((pid) => (
-                <button
-                  type="button"
-                  key={pid}
-                  className={styles.selectedTag}
-                  onClick={() => removeSelected(pid)}
-                  aria-label={`Remove ${selectedProductNames[pid] || `#${pid}`}`}
-                >
-                  {selectedProductNames[pid] || `#${pid}`}
-                  <X size={12} aria-hidden="true" />
-                </button>
-              ))}
-            </div>
-          )}
-          <div className={styles.searchBox}>
-            <Search size={14} />
-            <input
-              type="text"
-              placeholder="Search products..."
-              aria-label="Search products"
-              value={productSearch}
-              onChange={(e) => handleProductSearchChange(e.target.value)}
-            />
-          </div>
-          {loading ? (
-            <Loading text="Loading products..." />
-          ) : (
-            <>
-              <div className={styles.productList}>
-                {products.map((product) => (
-                  <button
-                    key={product.id}
-                    type="button"
-                    onClick={() => toggleProduct(product.id, product.name)}
-                    className={`${styles.productItem} ${selectedProductIds.includes(product.id) ? styles.selected : ""}`}
-                  >
-                    <span>{product.name}</span>
-                    <span className={styles.productPrice}>
-                      ₴{formatPrice(product.price)}
-                    </span>
-                  </button>
-                ))}
-              </div>
-              {totalPages > 1 && (
-                <Pagination
-                  currentPage={productPage}
-                  totalPages={totalPages}
-                  onPageChange={setProductPage}
-                />
-              )}
-            </>
-          )}
-        </div>
+        <PromotionProductPicker
+          selectedIds={selectedProductIds}
+          selectedNames={selectedProductNames}
+          onToggle={toggleProduct}
+          onRemove={removeSelected}
+        />
         <div className={styles.actions}>
           <Button
             type="button"

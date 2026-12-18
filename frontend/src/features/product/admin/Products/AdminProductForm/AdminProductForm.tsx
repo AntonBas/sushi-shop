@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import { ArrowLeft, Upload, X, GripVertical } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import { useProducts } from "@/features/product/hooks/useProducts";
 import { useNotification } from "@/context/useNotification";
 import * as productsApi from "@/features/product/api/products";
@@ -8,80 +8,15 @@ import { getErrorMessage } from "@/api/errorMessage";
 import Button from "@/components/UI/Button/Button";
 import Input from "@/components/UI/Input/Input";
 import Loading from "@/components/UI/Loading/Loading";
+import type { DragEndEvent } from "@dnd-kit/core";
 import { type ProductImageResponse } from "@/features/product/types/product";
 import { CATEGORY_DISPLAY, type Category } from "@/types/enums";
-import {
-  DndContext,
-  closestCenter,
-  KeyboardSensor,
-  PointerSensor,
-  useSensor,
-  useSensors,
-  type DragEndEvent,
-} from "@dnd-kit/core";
-import {
-  SortableContext,
-  sortableKeyboardCoordinates,
-  useSortable,
-  rectSortingStrategy,
-} from "@dnd-kit/sortable";
-import { CSS } from "@dnd-kit/utilities";
 import { useReturnTo } from "@/hooks/common/useReturnTo";
+import ProductImagesField, { type NewImage } from "./ProductImagesField";
 import styles from "./AdminProductForm.module.css";
 
 const MAX_IMAGE_SIZE_BYTES = 5 * 1024 * 1024;
 const MAX_NEW_IMAGES = 5;
-
-interface SortableImageProps {
-  img: ProductImageResponse;
-  index: number;
-  onRemove: (id: number) => void;
-}
-
-function SortableImage({ img, index, onRemove }: SortableImageProps) {
-  const {
-    attributes,
-    listeners,
-    setNodeRef,
-    transform,
-    transition,
-    isDragging,
-  } = useSortable({ id: img.id });
-
-  const style = {
-    transform: CSS.Transform.toString(transform),
-    transition,
-    opacity: isDragging ? 0.5 : 1,
-  };
-
-  return (
-    <div ref={setNodeRef} style={style} className={styles.imageItem}>
-      <img src={img.url} alt={`Uploaded file ${index + 1}`} />
-      <button
-        type="button"
-        className={styles.dragHandle}
-        aria-label={`Reorder image ${index + 1}`}
-        {...attributes}
-        {...listeners}
-      >
-        <GripVertical size={14} />
-      </button>
-      <button
-        type="button"
-        onClick={() => onRemove(img.id)}
-        className={styles.removeBtn}
-        aria-label={`Remove image ${index + 1}`}
-      >
-        <X size={14} />
-      </button>
-    </div>
-  );
-}
-
-interface NewImage {
-  file: File;
-  previewUrl: string;
-}
 
 export default function AdminProductForm() {
   const { id } = useParams<{ id: string }>();
@@ -90,7 +25,6 @@ export default function AdminProductForm() {
   const backTo = useReturnTo("/admin/products");
   const { product, productLoading, getProduct } = useProducts();
   const { showNotification } = useNotification();
-  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
@@ -105,13 +39,6 @@ export default function AdminProductForm() {
     [],
   );
   const [isSubmitting, setIsSubmitting] = useState(false);
-
-  const sensors = useSensors(
-    useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
-    useSensor(KeyboardSensor, {
-      coordinateGetter: sortableKeyboardCoordinates,
-    }),
-  );
 
   useEffect(() => {
     if (isEdit && id) void getProduct(Number(id));
@@ -260,62 +187,14 @@ export default function AdminProductForm() {
 
       <form onSubmit={(e) => void handleSubmit(e)} className={styles.form}>
         <div className={styles.layout}>
-          <div className={styles.imagesSection}>
-            <span className={styles.label}>Images</span>
-            <DndContext
-              sensors={sensors}
-              collisionDetection={closestCenter}
-              onDragEnd={handleDragEnd}
-            >
-              <SortableContext
-                items={existingImages.map((img) => img.id)}
-                strategy={rectSortingStrategy}
-              >
-                <div className={styles.imageGrid}>
-                  {existingImages.map((img, index) => (
-                    <SortableImage
-                      key={img.id}
-                      img={img}
-                      index={index}
-                      onRemove={handleRemoveExistingImage}
-                    />
-                  ))}
-                  {images.map((image, index) => (
-                    <div key={image.previewUrl} className={styles.imageItem}>
-                      <img
-                        src={image.previewUrl}
-                        alt={`New upload ${index + 1}`}
-                      />
-                      <button
-                        type="button"
-                        onClick={() => handleRemoveNewImage(index)}
-                        className={styles.removeBtn}
-                        aria-label={`Remove new image ${index + 1}`}
-                      >
-                        <X size={14} />
-                      </button>
-                    </div>
-                  ))}
-                  <button
-                    type="button"
-                    onClick={() => fileInputRef.current?.click()}
-                    className={styles.addImage}
-                  >
-                    <Upload size={20} />
-                    <span>Add</span>
-                  </button>
-                </div>
-              </SortableContext>
-            </DndContext>
-            <input
-              ref={fileInputRef}
-              type="file"
-              accept="image/jpeg,image/png,image/webp"
-              multiple
-              onChange={handleImageAdd}
-              hidden
-            />
-          </div>
+          <ProductImagesField
+            existingImages={existingImages}
+            newImages={images}
+            onAdd={handleImageAdd}
+            onRemoveExisting={handleRemoveExistingImage}
+            onRemoveNew={handleRemoveNewImage}
+            onDragEnd={handleDragEnd}
+          />
 
           <div className={styles.fields}>
             <Input
